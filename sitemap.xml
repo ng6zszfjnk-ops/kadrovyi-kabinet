@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://ng6zszfjnk-ops.github.io/kadrovyi-kabinet/</loc></url>
-  <url><loc>https://ng6zszfjnk-ops.github.io/kadrovyi-kabinet/svod.html</loc></url>
-  <url><loc>https://ng6zszfjnk-ops.github.io/kadrovyi-kabinet/shablony.html</loc></url>
-  <url><loc>https://ng6zszfjnk-ops.github.io/kadrovyi-kabinet/kalkulyator.html</loc></url>
+  <url>
+    <loc>https://ng6zszfjnk-ops.github.io/kadrovyi-kabinet/</loc>
+  </url>
+  ...
 </urlset>
