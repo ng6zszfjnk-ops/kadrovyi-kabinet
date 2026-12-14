@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сведение и сравнение документов</title>
+<style>
+:root{
+  --accent:#4f46e5; --accent2:#7c3aed; --accent-soft:#eef0fe; --accent-line:#b9c0f4;
+  --teal:#0f766e; --teal-soft:#e6f7f4; --teal-line:#9edbd2;
+  --green:#137a45; --green-soft:#e9f7ee; --green-line:#9fdcb6;
+  --ink:#1c2434; --muted:#5c6575; --line:#e3e7ef; --bg:#f2f4f9;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(18,28,45,.05), 0 10px 28px rgba(18,28,45,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:linear-gradient(180deg,#edf0f8 0,#f2f4f9 320px);
+  color:var(--ink); max-width:1280px; margin:0 auto; padding:22px 18px 64px;
+  line-height:1.6; font-size:17px;
+}
+h2{font-size:21px; font-weight:700; letter-spacing:-.01em; margin:0 0 4px; padding-left:12px; border-left:4px solid var(--accent);}
+
+/* ---------- шапка ---------- */
+.hero{
+  background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);
+  color:#fff; border-radius:18px; padding:30px 32px 28px; margin-bottom:18px;
+  box-shadow:0 14px 34px rgba(49,46,129,.28);
+}
+.hero .tag{
+  display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+  padding:3px 12px; border-radius:999px; font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:14px;
+}
+.hero h1{margin:0 0 8px; font-size:34px; font-weight:700; letter-spacing:-.02em; line-height:1.2}
+.hero p{margin:0; color:#e2e4ff; max-width:680px; font-size:16.5px}
+
+/* ---------- карточки ---------- */
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:22px 24px; margin:0 0 18px;
+}
+.intro{font-size:16px; color:#333a47}
+.intro b{color:var(--ink)}
+.intro p{margin:0 0 10px}
+.intro p:last-child{margin:0}
+
+/* ---------- шаги ---------- */
+.step{display:flex; align-items:center; gap:10px; font-weight:650; font-size:18.5px; margin-bottom:10px}
+.step .n{
+  width:31px; height:31px; border-radius:50%; background:var(--accent-soft); color:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-size:15.5px; font-weight:700; flex:none;
+}
+
+/* ---------- поля и файлы ---------- */
+label{display:block; font-weight:600}
+input[type=file]{
+  width:100%; margin-top:8px; padding:12px 14px;
+  border:1.5px dashed #c4cbe0; border-radius:10px; background:#fafbff;
+  cursor:pointer; font-size:15.5px; color:var(--muted); transition:.15s;
+}
+input[type=file]:hover{border-color:var(--accent); background:var(--accent-soft)}
+input[type=file]::file-selector-button{
+  border:1px solid var(--accent); background:#fff; color:var(--accent);
+  padding:8px 16px; border-radius:8px; font-weight:600; font-size:15px;
+  margin-right:14px; cursor:pointer; transition:.15s;
+}
+input[type=file]::file-selector-button:hover{background:var(--accent-soft)}
+.frow{margin:10px 0 0}
+.frow .fl{font-weight:600; font-size:16px; margin-bottom:2px}
+
+/* ---------- кнопки ---------- */
+button{font:inherit; cursor:pointer; transition:.15s ease}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+#go{
+  background:linear-gradient(135deg,#4f46e5,#6d28d9); color:#fff; border:none;
+  font-size:17px; font-weight:650; padding:13px 32px; border-radius:11px; margin-top:14px;
+  box-shadow:0 6px 16px rgba(79,70,229,.30);
+}
+#go:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(79,70,229,.36)}
+#go:active{transform:none}
+#go:disabled{opacity:.5; cursor:default; transform:none; box-shadow:none}
+#addBtn,#cmpBtn{
+  background:#fff; color:var(--accent); border:1.5px solid var(--accent-line);
+  font-size:16px; font-weight:600; padding:10px 20px; border-radius:10px;
+}
+#addBtn:hover,#cmpBtn:hover{background:var(--accent-soft); border-color:var(--accent)}
+#actions button,#dlCmp{
+  background:#fff; color:var(--green); border:1.5px solid var(--green-line);
+  font-size:16px; font-weight:600; padding:11px 20px; border-radius:10px; margin:0 10px 8px 0;
+}
+#actions button:first-child{background:var(--green-soft)}
+#actions button:hover,#dlCmp:hover{background:var(--green-soft); border-color:var(--green)}
+
+/* ---------- сообщения ---------- */
+#msg{display:none; border-radius:12px; padding:13px 16px; margin:0 0 18px; font-size:16px; box-shadow:var(--shadow)}
+#msg.ok{display:block; background:var(--green-soft); border:1px solid #9fdcb6; color:#0e5c33}
+#msg.err{display:block; background:#fdecea; border:1px solid #f3b3ac; color:#9c2018}
+#msg.info{display:block; background:#eaf1fe; border:1px solid #b3c9f5; color:#1d3f9e}
+#msg.ok::before{content:"✓ "; font-weight:700}
+#msg.err::before{content:"⚠ "; font-weight:700}
+#msg.info::before{content:"ℹ "}
+.warn{margin-top:6px; color:#9a6b00; background:#fff7e0; border-radius:8px; padding:6px 10px; display:inline-block}
+
+/* ---------- визуальное разграничение режимов ---------- */
+.colHead{
+  display:flex; align-items:center; gap:10px; margin:0 0 12px;
+  font-size:20px; font-weight:700; color:#fff; padding:11px 18px; border-radius:12px;
+}
+.colHead.m{background:linear-gradient(135deg,#4f46e5,#6d28d9); box-shadow:0 6px 16px rgba(79,70,229,.25)}
+.colHead.c{background:linear-gradient(135deg,#0f766e,#0d9488); box-shadow:0 6px 16px rgba(15,118,110,.25)}
+.colHead .cap{font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; opacity:.85}
+.colL .card{border-top:4px solid var(--accent)}
+.colR .card{border-top:4px solid var(--teal)}
+.colR .step .n{background:var(--teal-soft); color:var(--teal)}
+.colR input[type=file]{border-color:#a9d9d2; background:#f7fcfb}
+.colR input[type=file]:hover{border-color:var(--teal); background:var(--teal-soft)}
+.colR input[type=file]::file-selector-button{border-color:var(--teal); color:var(--teal)}
+.colR input[type=file]::file-selector-button:hover{background:var(--teal-soft)}
+.colR button#cmpBtn{color:var(--teal); border-color:var(--teal-line)}
+.colR button#cmpBtn:hover{background:var(--teal-soft); border-color:var(--teal)}
+.colR button#dlCmp{color:var(--teal); border-color:var(--teal-line)}
+.colR button#dlCmp:hover{background:var(--teal-soft); border-color:var(--teal)}
+.colR #cmpResult .cmpStat{border-left:4px solid var(--teal)}
+
+/* ---------- две колонки ---------- */
+.cols-wrap{display:grid; grid-template-columns:1.12fr 1fr; gap:20px; align-items:start}
+.colL,.colR{min-width:0}
+
+/* ---------- список изменений ---------- */
+.chgItem{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:9px 0; padding:11px 14px; border:1px solid var(--line); border-radius:10px; background:#fbfcff;
+}
+.chgItem .num{
+  font-weight:700; margin-right:9px; color:var(--accent);
+  background:var(--accent-soft); border-radius:6px; padding:1px 7px; font-size:13.5px;
+}
+.chgItem .x{
+  cursor:pointer; color:#b3261e; font-weight:700; font-size:18px; line-height:1;
+  padding:4px 9px; border-radius:8px; transition:.15s;
+}
+.chgItem .x:hover{background:#fdecea}
+
+/* ---------- примечание ---------- */
+#noteBlock{border-left:4px solid #f0b429; background:#fffdf4}
+
+/* ---------- справочник формулировок ---------- */
+details.dict{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); margin:0 0 18px; overflow:hidden;
+}
+details.dict summary{
+  cursor:pointer; font-weight:650; padding:16px 22px; list-style:none;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+details.dict summary::-webkit-details-marker{display:none}
+details.dict summary::after{content:"▾"; color:var(--accent); transition:.2s}
+details.dict[open] summary::after{transform:rotate(180deg)}
+details.dict summary:hover{color:var(--accent)}
+details.dict ul{margin:0; padding:2px 30px 14px 22px}
+details.dict li{margin:7px 0}
+details.dict .hint{padding:0 22px 16px}
+
+/* ---------- сравнение ---------- */
+.cmpGrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px}
+.cmpSame{color:#6b7280}
+.cmpDel{text-decoration:line-through; color:#c00000; background:#fdecec}
+.cmpNew{background:#fff3bf}
+.cmpAdd{background:#d9f7d9}
+.cmpChg{border-left:3px solid #e0a800; padding-left:10px; margin:8px 0; background:#fffdf4}
+.cmpItem{margin:7px 0; padding:8px 10px; border-radius:8px}
+.cmpStat{font-weight:700; margin:12px 0 8px}
+#cmpResult p{margin:6px 0}
+#cmpResult .cmpStat{
+  display:flex; gap:14px; flex-wrap:wrap; background:#f4fbf9; border:1px solid #cfe8e2;
+  border-radius:10px; padding:10px 14px;
+}
+
+/* ---------- подсветка правок ---------- */
+.del{text-decoration:line-through; color:#c00000; background:#fdecec}
+.new{background:#fff3bf}
+.add{background:#d9f7d9}
+p.changed{border-left:3px solid #e0a800; padding-left:10px}
+
+/* ---------- предпросмотр ---------- */
+.previewWrap .paper{
+  background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+  padding:28px 32px; margin-top:10px; max-height:62vh; overflow:auto;
+  font-family:Georgia,"Times New Roman",serif; font-size:16px; line-height:1.65; color:#1f2430;
+}
+#preview p{margin:7px 0}
+
+/* ---------- юридический блок ---------- */
+.legal{border-left:4px solid #94a3b8; font-size:15.5px; color:#333a47}
+.legal h2{border-left-color:#94a3b8; color:var(--ink)}
+.legal p{margin:0 0 10px}
+.legal b{color:var(--ink)}
+.legal .fine{font-size:14px; color:var(--muted)}
+
+/* ---------- утилиты ---------- */
+.hint{color:var(--muted); font-size:14.5px}
+.noteP{margin:4px 0}
+.foot{color:var(--muted); font-size:13.5px; text-align:center; margin:26px 0 0}
+.foot::before{content:"🔒 "}
+
+@media (max-width:980px){
+  .cols-wrap{grid-template-columns:1fr}
+  .colR{margin-top:4px}
+}
+
+@media (max-width:640px){
+  body{font-size:16.5px}
+
+  .hero{padding:22px 20px}
+  .hero h1{font-size:27px}
+  .card{padding:18px}
+  .cmpGrid{grid-template-columns:1fr}
+  .previewWrap .paper{padding:18px}
+  #actions button{width:100%; margin-right:0}
+}
+
+/* ---------- навигация сайта ---------- */
+.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:10px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em;
+  background:linear-gradient(90deg,#4f46e5,#7c3aed,#ec4899,#4f46e5);background-size:250% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:brandShimmer 7s linear infinite}
+.brand .logo{transition:.3s;flex:none}
+.brand:hover .logo{transform:rotate(-9deg) scale(1.08)}
+@keyframes brandShimmer{to{background-position:250% center}}
+.links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--ink);font-size:15.5px;font-weight:600;padding:8px 15px;border-radius:999px;transition:.15s}
+.links a:hover{background:var(--accent-soft);color:var(--accent)}
+.links a.act{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+@media(max-width:640px){.links a{padding:7px 10px;font-size:14px}.brand{font-size:17px}}
+
+/* ---------- весёлая шапка ---------- */
+.hero .fun{
+  background:linear-gradient(90deg,#ffffff,#c7d2fe,#a5f3fc,#fbcfe8,#ffffff);background-size:250% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmerH 8s linear infinite;
+}
+@keyframes shimmerH{to{background-position:250% center}}
+.hero .spark{display:inline-block;animation:wob 2.4s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+
+/* ---------- плитки главной ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:980px){.tiles{grid-template-columns:1fr}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px;border-top:4px solid var(--accent);transition:.2s;display:flex;flex-direction:column}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(49,46,129,.16)}
+.tile.teal{border-top-color:var(--teal)}
+.tile.pink{border-top-color:#db2777}
+.tile .ico{font-size:36px;margin-bottom:8px}
+.tile h3{margin:0 0 6px;font-size:19px}
+.tile p{margin:0 0 14px;color:var(--muted);font-size:15px;flex:1}
+.tile a.btn{display:inline-block;text-align:center;text-decoration:none;color:var(--accent);border:1.5px solid var(--accent-line);
+  font-size:15.5px;font-weight:600;padding:10px 20px;border-radius:10px;transition:.15s}
+.tile a.btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.tile.teal a.btn{color:var(--teal);border-color:var(--teal-line)}
+.tile.teal a.btn:hover{background:var(--teal-soft);border-color:var(--teal)}
+.tile.pink a.btn{color:#be185d;border-color:#f3b9d4}
+.tile.pink a.btn:hover{background:#fdf2f8;border-color:#db2777}
+
+/* ---------- калькуляторы ---------- */
+input[type=date],input[type=number],input[type=text],select{
+  width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid #c4cbe0;border-radius:10px;
+  background:#fafbff;font:inherit;font-size:15.5px;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+label.chk{display:flex;align-items:flex-start;gap:9px;font-weight:500;cursor:pointer;margin:8px 0;font-size:15.5px}
+label.chk input{width:17px;height:17px;accent-color:var(--accent);margin-top:4px;flex:none}
+.rng{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:8px 0}
+.rng .grow{flex:1;min-width:130px}
+.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent-line);font-size:15px;font-weight:600;
+  padding:10px 14px;border-radius:10px;white-space:nowrap}
+.ghost:hover{background:var(--accent-soft);border-color:var(--accent)}
+.resbox{background:#f4fbf9;border:1px solid #cfe8e2;border-left:4px solid var(--teal);border-radius:10px;
+  padding:14px 16px;margin-top:12px;font-size:16px}
+.resbox b{color:var(--teal)}
+.errbox{background:#fdecea;border:1px solid #f3b3ac;border-left:4px solid #c00000;color:#9c2018;
+  border-radius:10px;padding:12px 14px;margin-top:12px}
+table.res{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px}
+table.res th,table.res td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+table.res th{background:var(--accent-soft);color:var(--accent);font-weight:650}
+table.res td.n{text-align:right}
+details.calcnote{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.calcnote summary{cursor:pointer;font-weight:650;padding:12px 18px;list-style:none}
+details.calcnote summary::-webkit-details-marker{display:none}
+details.calcnote summary::after{content:" ▾";color:var(--accent)}
+details.calcnote[open] summary::after{content:" ▴"}
+details.calcnote ul{margin:0;padding:2px 34px 14px 20px}
+details.calcnote li{margin:6px 0;font-size:15px}
+.big{font-size:21px;font-weight:800}
+.badge{display:inline-block;background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-line);
+  border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-left:8px}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><defs><linearGradient id="lgbrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lgbrand)"/><rect x="14" y="11" width="20" height="26" rx="4" fill="#fff"/><rect x="19.5" y="8" width="9" height="6" rx="2" fill="#c7d2fe"/><path d="M18.5 23l4.2 4.2 7.5-7.5" stroke="#4f46e5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 32.5h11" stroke="#c7d2fe" stroke-width="2.6" stroke-linecap="round"/><path d="M18.5 36h7" stroke="#e0e7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M36.5 8.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#fbbf24"/><circle cx="41" cy="39" r="1.6" fill="#fbcfe8"/></svg><span>Кадровый кабинет</span></a>
+  <div class="links">
+    <a href="index.html">Главная</a>
+    <a href="svod.html" class="act">Сведение и сравнение</a>
+    <a href="shablony.html">Шаблоны форм</a>
+    <a href="kalkulyator.html">Калькуляторы</a>
+  </div>
+</nav>
+
+
+<header class="hero">
+  <span class="tag">Офлайн-инструмент</span>
+  <h1>Сведение и сравнение документов</h1>
+  <p>Вносит правки в исходный документ автоматически — с подсветкой изменений, журналом и примечанием. Всё работает прямо в браузере.</p>
+</header>
+
+<section class="card intro">
+  <p>Программа берёт <b>исходный документ</b> (договор, положение, правила, приказ) и <b>документы с изменениями</b>
+  (соглашения, протоколы, дополнения), находит в них правки и поочерёдно вносит их в текст исходного документа:
+  первый документ изменений применяется к исходнику, второй — к уже изменённому, и так далее.</p>
+  <p>Каждый документ изменений добавляется отдельной кнопкой; порядок в списке — порядок внесения.
+  В итоговый файл добавляется примечание со списком внесённых изменений (реквизиты программа извлекает из заголовков).
+  Итоговый файл скачивается <b>кнопками ниже</b> — только после сведения.</p>
+  <p class="hint">Работает с .docx и со старыми .doc (для .doc итоговый документ будет без исходного оформления —
+  шрифты и таблицы не переносятся; лучше разово пересохранить файл в Word как .docx).</p>
+</section>
+
+<div class="cols-wrap">
+<div class="colL">
+<div class="colHead m"><span>⚖ Сведение документов</span><span class="cap">режим правок</span></div>
+<div class="card">
+  <div class="step"><span class="n">1</span>Исходный документ</div>
+  <input type="file" id="fileSrc" accept=".doc,.docx">
+</div>
+
+<div class="card">
+  <div class="step"><span class="n">2</span>Документы с изменениями</div>
+  <button id="addBtn" type="button">+ Добавить документ изменений</button>
+  <input type="file" id="fileChg" accept=".doc,.docx" style="display:none">
+  <div id="chgList"></div>
+  <div class="hint" style="margin-top:9px;">Порядок в списке — порядок внесения: сначала добавьте первый документ изменений (соглашение), затем следующий.</div>
+</div>
+
+<div class="card">
+  <div class="step"><span class="n">3</span>Сведение</div>
+  <label style="display:flex;align-items:flex-start;gap:9px;font-weight:500;cursor:pointer;">
+    <input type="checkbox" id="hl" checked style="width:17px;height:17px;accent-color:var(--accent);margin-top:4px;flex:none;">
+    <span>Подсветить изменения <span class="hint">(зачёркнутое — удалено, жёлтое — изменено, зелёное — добавлено)</span></span>
+  </label>
+  <button id="go">Свести документы</button>
+</div>
+
+<div id="msg"></div>
+
+<div id="actions" class="card" style="display:none">
+  <button id="dlClean">Скачать итоговый файл</button>
+  <button id="dlHl" style="display:none">Скачать файл с подсветкой</button>
+  <button id="dlLog">Скачать журнал изменений</button>
+</div>
+
+<div id="noteBlock" class="card" style="display:none">
+  <div class="step"><span class="n">✓</span>Примечание, которое будет добавлено в итоговый файл</div>
+  <div id="notePreview"></div>
+</div>
+
+</div>
+<div class="colR">
+<div class="colHead c"><span>⇄ Сравнение документов</span><span class="cap">режим сверки</span></div>
+<section class="card">
+  <div class="step"><span class="n">⇄</span>Сравнить два документа</div>
+  <p class="hint">Просто сравнение двух файлов без внесения правок: зачёркнутое — удалено, жёлтое — изменено, зелёное — добавлено.
+  Удобно сверить исходник с итоговым файлом или сравнить любые два документа.</p>
+  <div class="cmpGrid">
+    <div class="frow"><div class="fl">Документ А (эталон)</div><input type="file" id="cmpA" accept=".doc,.docx"></div>
+    <div class="frow"><div class="fl">Документ Б (проверяемый)</div><input type="file" id="cmpB" accept=".doc,.docx"></div>
+  </div>
+  <button id="cmpBtn" type="button" style="margin-top:14px;">Сравнить файлы</button>
+  <div id="cmpResult" style="margin-top:12px;"></div>
+  <div id="cmpActions" style="display:none"><button id="dlCmp" type="button">Скачать отчёт сравнения</button></div>
+</section>
+</div>
+</div>
+
+<details class="dict">
+  <summary>Какие формулировки понимает программа</summary>
+  <ul>
+    <li><b>Изложить в новой редакции:</b> «пункт 5.2 изложить в новой редакции», «в следующей редакции», «внести изменения в пункт X, изложив его…», «абзац второй пункта X изложить в следующей редакции».</li>
+    <li><b>Дополнить новым пунктом:</b> «дополнить пунктом 6.3 следующего содержания», «дополнить пунктами 6.3–6.5».</li>
+    <li><b>Дополнить словами:</b> «после слов «А» дополнить словами «Б»», «пункт X дополнить словами «Б»» (в конец пункта).</li>
+    <li><b>Исключить пункт:</b> «исключить пункт 3.5», «исключить пункты 3.5 и 3.6», «пункт 3.5 признать утратившим силу».</li>
+    <li><b>Исключить слова:</b> «исключить слова «А»», «в пункте X исключить слова «А»».</li>
+    <li><b>Заменить слова и цифры:</b> «слово «А» заменить словом «Б»», «заменить слово «А» словом «Б»», «цифры «2025» заменить цифрами «2026»», «заменить … на …».</li>
+  </ul>
+  <p class="hint">Если формулировка не распознана, программа напишет об этом в журнале — правку можно внести вручную.</p>
+</details>
+
+<section class="card previewWrap">
+  <h2>Предпросмотр изменённых мест</h2>
+  <div class="paper" id="preview"><p class="hint">Появится после сведения.</p></div>
+</section>
+
+<section class="card legal">
+  <h2>Правовая информация</h2>
+  <p><b>Ответственность и проверка результата.</b> Программа носит вспомогательный (технический) характер
+  и не заменяет профессиональную юридическую проверку. Автоматическое внесение правок может быть неполным
+  или неточным: обязательно сверьте итоговый документ по журналу изменений и подсветке, убедитесь в правильности
+  нумерации пунктов, реквизитов и сумм перед подписанием или использованием документа.</p>
+  <p><b>Отказ от гарантий.</b> Программа предоставляется «как есть», без каких-либо гарантий.
+  Автор не несёт ответственности за убытки, последствия или упущенную выгоду, возникшие в связи
+  с использованием программы и полученных с её помощью файлов.</p>
+  <p><b>Конфиденциальность.</b> Все файлы обрабатываются локально в вашем браузере: документы не загружаются
+  на сервер и не покидают ваш компьютер.</p>
+  <p><b>Авторские права.</b> © <span id="yr">2026</span>. Программа и её исходный код являются интеллектуальной
+  собственностью автора Svetlana Trilis. Копирование, распространение, изменение исходного кода или создание на его основе производных программ  без письменного согласия автора не допускается (ст. 1270 ГК РФ).</p>
+  <p class="fine">Указание на нормы ГК РФ приведено для удобства и не является юридической консультацией;
+  при необходимости получения юридически значимых разъяснений обратитесь к юристу.</p>
+</section>
+
+<p class="foot">Интернет не нужен — всё считается прямо в браузере, файлы не покидают ваш компьютер.</p>
+
+<script>
+// ==================== doc_reader.js ====================
+// Чтение старых бинарных .doc (контейнер OLE/CFB + поток WordDocument).
+(function (global) {
+'use strict';
+
+function u16(buf, p) { return buf[p] | (buf[p + 1] << 8); }
+function u32(buf, p) {
+    return buf[p] | (buf[p + 1] << 8) | (buf[p + 2] << 16) | (buf[p + 3] * 16777216);
+}
+
+// ---------- Контейнер OLE (CFB) ----------
+function parseOLE(buf) {
+    var magic = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], i;
+    for (i = 0; i < 8; i++)
+        if (buf[i] !== magic[i])
+            throw new Error('Файл не является старым документом .doc (нет подписи OLE).');
+    var ssz = 1 << u16(buf, 0x1E);
+    var mssz = 1 << u16(buf, 0x20);
+    var dirStart = u32(buf, 0x30);
+    var miniCutoff = u32(buf, 0x38) || 4096;
+    var miniFatStart = u32(buf, 0x3C);
+    var difatStart = u32(buf, 0x44);
+    var numDifat = u32(buf, 0x48);
+    var FREESECT = 0xFFFFFFFA, ENDOFCHAIN = 0xFFFFFFFE;
+
+    var fatSectors = [];
+    for (i = 0; i < 109; i++) {
+        var s0 = u32(buf, 0x4C + i * 4);
+        if (s0 < FREESECT) fatSectors.push(s0);
+    }
+    var sect = difatStart, guard = 0;
+    while (sect < FREESECT && guard++ < 100000) {
+        var off = (sect + 1) * ssz;
+        for (i = 0; i < ssz / 4 - 1; i++) {
+            var s1 = u32(buf, off + i * 4);
+            if (s1 < FREESECT) fatSectors.push(s1);
+        }
+        sect = u32(buf, off + ssz - 4);
+    }
+    var fat = [];
+    for (i = 0; i < fatSectors.length; i++) {
+        var fo = (fatSectors[i] + 1) * ssz;
+        if (fo + ssz > buf.length) break;
+        for (var j = 0; j < ssz / 4; j++) fat.push(u32(buf, fo + j * 4));
+    }
+    function chain(start) {
+        var out = [], s = start, g = 0;
+        while (s < FREESECT && g++ < 1000000) { out.push(s); s = fat[s]; }
+        return out;
+    }
+    function readChain(start, size) {
+        var secs = chain(start);
+        if (!secs.length) return new Uint8Array(0);
+        var total = size > 0 ? size : secs.length * ssz;
+        var out = new Uint8Array(total), p = 0;
+        for (var k = 0; k < secs.length && p < total; k++) {
+            var so = (secs[k] + 1) * ssz;
+            out.set(buf.subarray(so, so + Math.min(ssz, total - p)), p);
+            p += ssz;
+        }
+        return out;
+    }
+    var dir = readChain(dirStart, 0), entries = [], root = null;
+    for (var p = 0; p + 128 <= dir.length; p += 128) {
+        var nl = u16(dir, p + 0x40);
+        if (nl < 2 || nl > 64) continue;
+        var name = '';
+        for (i = 0; i < nl / 2 - 1; i++) name += String.fromCharCode(dir[p + i * 2]);
+        var type = dir[p + 0x42];
+        var ent = { name: name, type: type, start: u32(dir, p + 0x74), size: u32(dir, p + 0x78) };
+        if (type === 5) root = ent; else entries.push(ent);
+    }
+    function find(name) {
+        for (var k = 0; k < entries.length; k++)
+            if (entries[k].name.toLowerCase() === name.toLowerCase()) return entries[k];
+        return null;
+    }
+    var miniStream = null, miniFat = null;
+    if (root) {
+        miniFat = [];
+        var mf = readChain(miniFatStart, 0);
+        for (i = 0; i + 4 <= mf.length; i += 4) miniFat.push(u32(mf, i));
+        miniStream = readChain(root.start, root.size);
+    }
+    function getStream(name) {
+        var ent = find(name);
+        if (!ent) return null;
+        if (ent.size < miniCutoff && miniStream) {
+            var data = new Uint8Array(ent.size), s = ent.start, pp = 0, g = 0;
+            while (s < FREESECT && pp < ent.size && g++ < 1000000) {
+                var from = s * mssz;
+                var chunk = Math.min(mssz, ent.size - pp);
+                data.set(miniStream.subarray(from, from + chunk), pp);
+                pp += chunk; s = miniFat[s];
+            }
+            return data;
+        }
+        return readChain(ent.start, ent.size);
+    }
+    return { get: getStream, entries: entries };
+}
+
+// ---------- Кодировки ----------
+var CP1251 = { 0x80:'Ђ',0x81:'Ѓ',0x82:'‚',0x83:'ѓ',0x84:'„',0x85:'…',0x86:'†',0x87:'‡',
+    0x88:'€',0x89:'‰',0x8A:'Š',0x8B:'‹',0x8C:'Š',0x8D:'Њ',0x8E:'Ž',0x8F:'Џ',
+    0x90:'ђ',0x91:'‘',0x92:'’',0x93:'“',0x94:'”',0x95:'•',0x96:'–',0x97:'—',
+    0x98:'\u00A0',0x99:'™',0x9A:'š',0x9B:'›',0x9C:'œ',0x9D:'њ',0x9E:'ž',0x9F:'џ',
+    0xA0:'\u00A0',0xA1:'Ў',0xA2:'ў',0xA3:'Ј',0xA4:'¤',0xA5:'Ґ',0xA6:'¦',0xA7:'§',
+    0xA8:'Ё',0xA9:'©',0xAA:'Є',0xAB:'«',0xAC:'¬',0xAD:'-',0xAE:'®',0xAF:'Ї' };
+function byteToChar(b) {
+    if (b >= 0xC0) return String.fromCharCode(b + 0x350);
+    if (b >= 0x80) return CP1251[b] || String.fromCharCode(b);
+    return String.fromCharCode(b);
+}
+
+// ---------- Оценка качества фрагмента текста ----------
+function scoreText(s) {
+    var g = 0, n = s.length, i, c;
+    for (i = 0; i < n; i++) {
+        c = s.charCodeAt(i);
+        if (c === 0) { g -= 2; continue; }
+        if ((c >= 0x20 && c < 0x180) || (c >= 0x400 && c <= 0x451) ||
+            c === 0x2013 || c === 0x2014 || c === 0x2019 || c === 0x201E ||
+            c === 0x201C || c === 0x201D || c === 0x2026 || c === 0x2212) g++;
+        else if (c === 13 || c === 10 || c === 9 || c === 7) g++;
+    }
+    return n ? g / n : 0;
+}
+
+// ---------- Разбор текста документа ----------
+function extractDocText(buf) {
+    var ole = parseOLE(buf);
+    var wd = ole.get('WordDocument');
+    if (!wd) throw new Error('В файле не найден поток WordDocument — возможно, документ повреждён.');
+    var flags = u16(wd, 0x0A);
+    var tbl = ole.get((flags & 0x0200) ? '1Table' : '0Table');
+    if (!tbl) tbl = ole.get((flags & 0x0200) ? '0Table' : '1Table');
+    if (!tbl) throw new Error('В файле не найдена таблица формата — документ повреждён.');
+    var ccpText = u32(wd, 0x4C);
+    if (!ccpText || ccpText > 100000000)
+        throw new Error('Не удалось определить объём текста в документе.');
+    var fcClx = u32(wd, 0x01A2), lcbClx = u32(wd, 0x01A6);
+    if (!lcbClx)
+        throw new Error('Это очень старый формат Word (6/95) без таблицы фрагментов. ' +
+            'Откройте файл в Word и пересохраните как .docx.');
+    var ptr = fcClx, end = fcClx + lcbClx, plc = -1, lcb = 0, i;
+    while (ptr < end) {
+        var t = tbl[ptr];
+        if (t === 1) { ptr += 3 + u16(tbl, ptr + 1); }
+        else if (t === 2) { lcb = u32(tbl, ptr + 1); plc = ptr + 5; break; }
+        else break;
+    }
+    if (plc < 0 || lcb < 12)
+        throw new Error('Не удалось разобрать таблицу фрагментов документа.');
+    var n = Math.floor((lcb - 4) / 12);
+    if (n < 1) throw new Error('Пустая таблица фрагментов.');
+    var cps = [], pcdBase = plc + (n + 1) * 4;
+    for (i = 0; i <= n; i++) cps.push(u32(tbl, plc + i * 4));
+
+    function decodeVariant(pcd, fcAt, compressed, cStart, cEnd) {
+        var v = u32(pcd, fcAt);
+        var fc = v & 0x3FFFFFFF;
+        var off = compressed ? fc * 2 : fc;
+        var count = cEnd - cStart;
+        var len = compressed ? count : count * 2;
+        if (off < 0 || off + len > wd.length) return null;
+        var s = '';
+        if (compressed) {
+            for (var k = 0; k < len; k++) s += byteToChar(wd[off + k]);
+        } else {
+            for (var k2 = 0; k2 < len; k2 += 2)
+                s += String.fromCharCode(wd[off + k2] | (wd[off + k2 + 1] << 8));
+        }
+        return s;
+    }
+
+    var text = '';
+    for (i = 0; i < n; i++) {
+        var cStart = cps[i], cEnd = Math.min(cps[i + 1], 200000000);
+        if (cEnd <= cStart) continue;
+        var pcd = tbl.subarray(pcdBase + i * 8, pcdBase + i * 8 + 8);
+        var best = null, bestScore = -1, vi, v;
+        for (vi = 0; vi < 4; vi++) {
+            v = decodeVariant(pcd, vi < 2 ? 4 : 2, vi % 2 === 0, cStart, cEnd);
+            if (v === null) continue;
+            var sc = scoreText(v);
+            if (sc > bestScore) { bestScore = sc; best = v; }
+        }
+        if (best === null) best = '';
+        text += best;
+    }
+    text = text.slice(0, ccpText);
+    return cleanDocText(text);
+}
+
+// ---------- Чистка служебных символов Word ----------
+function cleanDocText(s) {
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+        var c = s.charCodeAt(i);
+        if (c === 0x13) {
+            var k = i + 1, foundSep = -1, foundEnd = -1;
+            for (; k < n && k - i < 5000; k++) {
+                var c2 = s.charCodeAt(k);
+                if (c2 === 0x14 && foundSep < 0) foundSep = k;
+                if (c2 === 0x15 && foundEnd < 0) { foundEnd = k; break; }
+            }
+            if (foundSep >= 0 && (foundEnd < 0 || foundSep < foundEnd)) {
+                i = foundSep + 1;
+                continue;
+            }
+            if (foundEnd >= 0) { i = foundEnd + 1; continue; }
+            i++;
+            continue;
+        }
+        if (c === 0x14 || c === 0x15) { i++; continue; }
+        if (c === 0x07) { out.push('\n'); i++; continue; }
+        if (c === 0x0D || c === 0x0B || c === 0x0C || c === 0x0E) { out.push('\n'); i++; continue; }
+        if (c === 0x01 || c === 0x05 || c === 0x08 || c === 0x02) { i++; continue; }
+        if (c === 0x1E) { out.push('-'); i++; continue; }
+        if (c === 0x1F) { i++; continue; }
+        if (c === 0x00) { i++; continue; }
+        out.push(s[i]); i++;
+    }
+    return out.join('');
+}
+
+var API = { extractDocText: extractDocText, parseOLE: parseOLE, cleanDocText: cleanDocText };
+if (typeof module !== 'undefined') module.exports = API;
+else global.docReader = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// мост: в Node читалка лежит в module.exports, в браузере — в window.docReader
+var docReader = (typeof window !== 'undefined') ? window.docReader : module.exports;
+
+
+// ==================== merge_core.js ====================
+// Ядро сведения документов Word. Работает в браузере и в Node (для тестов).
+
+// ---------- CRC32 ----------
+var CRC_TABLE = (function () {
+    var t = [], n, c, k;
+    for (n = 0; n < 256; n++) {
+        c = n;
+        for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+    }
+    return t;
+})();
+
+function crc32(buf) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+// ==================== doc_reader.js ====================
+// Чтение старых бинарных .doc (контейнер OLE/CFB + поток WordDocument).
+(function (global) {
+'use strict';
+
+function u16(buf, p) { return buf[p] | (buf[p + 1] << 8); }
+function u32(buf, p) {
+    return buf[p] | (buf[p + 1] << 8) | (buf[p + 2] << 16) | (buf[p + 3] * 16777216);
+}
+
+// ---------- Контейнер OLE (CFB) ----------
+function parseOLE(buf) {
+    var magic = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], i;
+    for (i = 0; i < 8; i++)
+        if (buf[i] !== magic[i])
+            throw new Error('Файл не является старым документом .doc (нет подписи OLE).');
+    var ssz = 1 << u16(buf, 0x1E);
+    var mssz = 1 << u16(buf, 0x20);
+    var dirStart = u32(buf, 0x30);
+    var miniCutoff = u32(buf, 0x38) || 4096;
+    var miniFatStart = u32(buf, 0x3C);
+    var difatStart = u32(buf, 0x44);
+    var numDifat = u32(buf, 0x48);
+    var FREESECT = 0xFFFFFFFA, ENDOFCHAIN = 0xFFFFFFFE;
+
+    var fatSectors = [];
+    for (i = 0; i < 109; i++) {
+        var s0 = u32(buf, 0x4C + i * 4);
+        if (s0 < FREESECT) fatSectors.push(s0);
+    }
+    var sect = difatStart, guard = 0;
+    while (sect < FREESECT && guard++ < 100000) {
+        var off = (sect + 1) * ssz;
+        for (i = 0; i < ssz / 4 - 1; i++) {
+            var s1 = u32(buf, off + i * 4);
+            if (s1 < FREESECT) fatSectors.push(s1);
+        }
+        sect = u32(buf, off + ssz - 4);
+    }
+    var fat = [];
+    for (i = 0; i < fatSectors.length; i++) {
+        var fo = (fatSectors[i] + 1) * ssz;
+        if (fo + ssz > buf.length) break;
+        for (var j = 0; j < ssz / 4; j++) fat.push(u32(buf, fo + j * 4));
+    }
+    function chain(start) {
+        var out = [], s = start, g = 0;
+        while (s < FREESECT && g++ < 1000000) { out.push(s); s = fat[s]; }
+        return out;
+    }
+    function readChain(start, size) {
+        var secs = chain(start);
+        if (!secs.length) return new Uint8Array(0);
+        var total = size > 0 ? size : secs.length * ssz;
+        var out = new Uint8Array(total), p = 0;
+        for (var k = 0; k < secs.length && p < total; k++) {
+            var so = (secs[k] + 1) * ssz;
+            out.set(buf.subarray(so, so + Math.min(ssz, total - p)), p);
+            p += ssz;
+        }
+        return out;
+    }
+    var dir = readChain(dirStart, 0), entries = [], root = null;
+    for (var p = 0; p + 128 <= dir.length; p += 128) {
+        var nl = u16(dir, p + 0x40);
+        if (nl < 2 || nl > 64) continue;
+        var name = '';
+        for (i = 0; i < nl / 2 - 1; i++) name += String.fromCharCode(dir[p + i * 2]);
+        var type = dir[p + 0x42];
+        var ent = { name: name, type: type, start: u32(dir, p + 0x74), size: u32(dir, p + 0x78) };
+        if (type === 5) root = ent; else entries.push(ent);
+    }
+    function find(name) {
+        for (var k = 0; k < entries.length; k++)
+            if (entries[k].name.toLowerCase() === name.toLowerCase()) return entries[k];
+        return null;
+    }
+    var miniStream = null, miniFat = null;
+    if (root) {
+        miniFat = [];
+        var mf = readChain(miniFatStart, 0);
+        for (i = 0; i + 4 <= mf.length; i += 4) miniFat.push(u32(mf, i));
+        miniStream = readChain(root.start, root.size);
+    }
+    function getStream(name) {
+        var ent = find(name);
+        if (!ent) return null;
+        if (ent.size < miniCutoff && miniStream) {
+            var data = new Uint8Array(ent.size), s = ent.start, pp = 0, g = 0;
+            while (s < FREESECT && pp < ent.size && g++ < 1000000) {
+                var from = s * mssz;
+                var chunk = Math.min(mssz, ent.size - pp);
+                data.set(miniStream.subarray(from, from + chunk), pp);
+                pp += chunk; s = miniFat[s];
+            }
+            return data;
+        }
+        return readChain(ent.start, ent.size);
+    }
+    return { get: getStream, entries: entries };
+}
+
+// ---------- Кодировки ----------
+var CP1251 = { 0x80:'Ђ',0x81:'Ѓ',0x82:'‚',0x83:'ѓ',0x84:'„',0x85:'…',0x86:'†',0x87:'‡',
+    0x88:'€',0x89:'‰',0x8A:'Š',0x8B:'‹',0x8C:'Š',0x8D:'Њ',0x8E:'Ž',0x8F:'Џ',
+    0x90:'ђ',0x91:'‘',0x92:'’',0x93:'“',0x94:'”',0x95:'•',0x96:'–',0x97:'—',
+    0x98:'\u00A0',0x99:'™',0x9A:'š',0x9B:'›',0x9C:'œ',0x9D:'њ',0x9E:'ž',0x9F:'џ',
+    0xA0:'\u00A0',0xA1:'Ў',0xA2:'ў',0xA3:'Ј',0xA4:'¤',0xA5:'Ґ',0xA6:'¦',0xA7:'§',
+    0xA8:'Ё',0xA9:'©',0xAA:'Є',0xAB:'«',0xAC:'¬',0xAD:'-',0xAE:'®',0xAF:'Ї' };
+function byteToChar(b) {
+    if (b >= 0xC0) return String.fromCharCode(b + 0x350);
+    if (b >= 0x80) return CP1251[b] || String.fromCharCode(b);
+    return String.fromCharCode(b);
+}
+
+// ---------- Оценка качества фрагмента текста ----------
+function scoreText(s) {
+    var g = 0, n = s.length, i, c;
+    for (i = 0; i < n; i++) {
+        c = s.charCodeAt(i);
+        if (c === 0) { g -= 2; continue; }
+        if ((c >= 0x20 && c < 0x180) || (c >= 0x400 && c <= 0x451) ||
+            c === 0x2013 || c === 0x2014 || c === 0x2019 || c === 0x201E ||
+            c === 0x201C || c === 0x201D || c === 0x2026 || c === 0x2212) g++;
+        else if (c === 13 || c === 10 || c === 9 || c === 7) g++;
+    }
+    return n ? g / n : 0;
+}
+
+// ---------- Разбор текста документа ----------
+function extractDocText(buf) {
+    var ole = parseOLE(buf);
+    var wd = ole.get('WordDocument');
+    if (!wd) throw new Error('В файле не найден поток WordDocument — возможно, документ повреждён.');
+    var flags = u16(wd, 0x0A);
+    var tbl = ole.get((flags & 0x0200) ? '1Table' : '0Table');
+    if (!tbl) tbl = ole.get((flags & 0x0200) ? '0Table' : '1Table');
+    if (!tbl) throw new Error('В файле не найдена таблица формата — документ повреждён.');
+    var ccpText = u32(wd, 0x4C);
+    if (!ccpText || ccpText > 100000000)
+        throw new Error('Не удалось определить объём текста в документе.');
+    var fcClx = u32(wd, 0x01A2), lcbClx = u32(wd, 0x01A6);
+    if (!lcbClx)
+        throw new Error('Это очень старый формат Word (6/95) без таблицы фрагментов. ' +
+            'Откройте файл в Word и пересохраните как .docx.');
+    var ptr = fcClx, end = fcClx + lcbClx, plc = -1, lcb = 0, i;
+    while (ptr < end) {
+        var t = tbl[ptr];
+        if (t === 1) { ptr += 3 + u16(tbl, ptr + 1); }
+        else if (t === 2) { lcb = u32(tbl, ptr + 1); plc = ptr + 5; break; }
+        else break;
+    }
+    if (plc < 0 || lcb < 12)
+        throw new Error('Не удалось разобрать таблицу фрагментов документа.');
+    var n = Math.floor((lcb - 4) / 12);
+    if (n < 1) throw new Error('Пустая таблица фрагментов.');
+    var cps = [], pcdBase = plc + (n + 1) * 4;
+    for (i = 0; i <= n; i++) cps.push(u32(tbl, plc + i * 4));
+
+    function decodeVariant(pcd, fcAt, compressed, cStart, cEnd) {
+        var v = u32(pcd, fcAt);
+        var fc = v & 0x3FFFFFFF;
+        var off = compressed ? fc * 2 : fc;
+        var count = cEnd - cStart;
+        var len = compressed ? count : count * 2;
+        if (off < 0 || off + len > wd.length) return null;
+        var s = '';
+        if (compressed) {
+            for (var k = 0; k < len; k++) s += byteToChar(wd[off + k]);
+        } else {
+            for (var k2 = 0; k2 < len; k2 += 2)
+                s += String.fromCharCode(wd[off + k2] | (wd[off + k2 + 1] << 8));
+        }
+        return s;
+    }
+
+    var text = '';
+    for (i = 0; i < n; i++) {
+        var cStart = cps[i], cEnd = Math.min(cps[i + 1], 200000000);
+        if (cEnd <= cStart) continue;
+        var pcd = tbl.subarray(pcdBase + i * 8, pcdBase + i * 8 + 8);
+        var best = null, bestScore = -1, vi, v;
+        for (vi = 0; vi < 4; vi++) {
+            v = decodeVariant(pcd, vi < 2 ? 4 : 2, vi % 2 === 0, cStart, cEnd);
+            if (v === null) continue;
+            var sc = scoreText(v);
+            if (sc > bestScore) { bestScore = sc; best = v; }
+        }
+        if (best === null) best = '';
+        text += best;
+    }
+    text = text.slice(0, ccpText);
+    return cleanDocText(text);
+}
+
+// ---------- Чистка служебных символов Word ----------
+function cleanDocText(s) {
+    var out = [], i = 0, n = s.length;
+    while (i < n) {
+        var c = s.charCodeAt(i);
+        if (c === 0x13) {
+            var k = i + 1, foundSep = -1, foundEnd = -1;
+            for (; k < n && k - i < 5000; k++) {
+                var c2 = s.charCodeAt(k);
+                if (c2 === 0x14 && foundSep < 0) foundSep = k;
+                if (c2 === 0x15 && foundEnd < 0) { foundEnd = k; break; }
+            }
+            if (foundSep >= 0 && (foundEnd < 0 || foundSep < foundEnd)) {
+                i = foundSep + 1;
+                continue;
+            }
+            if (foundEnd >= 0) { i = foundEnd + 1; continue; }
+            i++;
+            continue;
+        }
+        if (c === 0x14 || c === 0x15) { i++; continue; }
+        if (c === 0x07) { out.push('\n'); i++; continue; }
+        if (c === 0x0D || c === 0x0B || c === 0x0C || c === 0x0E) { out.push('\n'); i++; continue; }
+        if (c === 0x01 || c === 0x05 || c === 0x08 || c === 0x02) { i++; continue; }
+        if (c === 0x1E) { out.push('-'); i++; continue; }
+        if (c === 0x1F) { i++; continue; }
+        if (c === 0x00) { i++; continue; }
+        out.push(s[i]); i++;
+    }
+    return out.join('');
+}
+
+var API = { extractDocText: extractDocText, parseOLE: parseOLE, cleanDocText: cleanDocText };
+if (typeof module !== 'undefined') module.exports = API;
+else global.docReader = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// мост: в Node читалка лежит в module.exports, в браузере — в window.docReader
+var docReader = (typeof window !== 'undefined') ? window.docReader : module.exports;
+
+
+// ==================== merge_core.js ====================
+// Ядро сведения документов Word. Работает в браузере и в Node (для тестов).
+
+// ---------- CRC32 ----------
+var CRC_TABLE = (function () {
+    var t = [], n, c, k;
+    for (n = 0; n < 256; n++) {
+        c = n;
+        for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+    }
+    return t;
+})();
+
+function crc32(buf) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+// ---------- INFLATE (распаковка DEFLATE) ----------
+function inflateBytes(data) {
+    var pos = 0;
+    function bits(n) {
+        var v = 0, i;
+        for (i = 0; i < n; i++) {
+            if ((pos >> 3) >= data.length)
+                throw new Error('Повреждённые данные архива (выход за пределы блока).');
+            v |= ((data[pos >> 3] >>> (pos & 7)) & 1) << i;
+            pos++;
+        }
+        return v;
+    }
+    function alignByte() { if (pos & 7) pos = (pos & ~7) + 8; }
+
+    function Huff(count, symbol) { this.count = count; this.symbol = symbol; }
+
+    function decode(h) {
+        var code = 0, first = 0, index = 0, len, cnt;
+        for (len = 1; len <= 15; len++) {
+            code |= bits(1);
+            cnt = h.count[len];
+            if (code - first < cnt) return h.symbol[index + (code - first)];
+            index += cnt;
+            first = (first + cnt) << 1;
+            code <<= 1;
+        }
+        throw new Error('inflate: недопустимый код Хаффмана');
+    }
+
+    function build(lengths) {
+        var count = [], i;
+        for (i = 0; i <= 15; i++) count[i] = 0;
+        for (i = 0; i < lengths.length; i++) count[lengths[i]]++;
+        if (count[0] === lengths.length) return null;
+        count[0] = 0;
+        var offs = [];
+        offs[1] = 0;
+        for (i = 1; i < 15; i++) offs[i + 1] = offs[i] + count[i];
+        var symbol = [];
+        for (i = 0; i < lengths.length; i++) if (lengths[i]) symbol[offs[lengths[i]]++] = i;
+        return new Huff(count, symbol);
+    }
+
+    var LEN_BASE  = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+    var LEN_EXTRA = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+    var DIST_BASE  = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+    var DIST_EXTRA = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+
+    var out = [];
+    function codes(lencode, distencode) {
+        var symbol, i;
+        for (;;) {
+            symbol = decode(lencode);
+            if (symbol < 256) out.push(symbol);
+            else if (symbol === 256) return;
+            else {
+                symbol -= 257;
+                var length = LEN_BASE[symbol] + bits(LEN_EXTRA[symbol]);
+                var dsym = decode(distencode);
+                var dist = DIST_BASE[dsym] + bits(DIST_EXTRA[dsym]);
+                for (i = 0; i < length; i++) out.push(out[out.length - dist]);
+            }
+        }
+    }
+
+    var fixedLit = build((function () {
+        var a = [], i;
+        for (i = 0; i < 144; i++) a.push(8);
+        for (i = 144; i < 256; i++) a.push(9);
+        for (i = 256; i < 280; i++) a.push(7);
+        for (i = 280; i < 288; i++) a.push(8);
+        return a;
+    })());
+    var fixedDist = build([5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]);
+
+    for (;;) {
+        var last = bits(1), type = bits(2), i;
+        if (type === 0) {
+            alignByte();
+            var len = data[pos] + data[pos + 1] * 256; pos += 2;
+            pos += 2;
+            for (i = 0; i < len; i++) out.push(data[pos++]);
+        } else if (type === 1) {
+            codes(fixedLit, fixedDist);
+        } else if (type === 2) {
+            var hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+            var ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+            var clen = [], k;
+            for (k = 0; k < 19; k++) clen.push(0);
+            for (k = 0; k < hclen; k++) clen[ORDER[k]] = bits(3);
+            var clenH = build(clen);
+            var lens = [], n = hlit + hdist;
+            while (lens.length < n) {
+                var sym = decode(clenH);
+                if (sym < 16) lens.push(sym);
+                else if (sym === 16) {
+                    if (!lens.length) throw new Error('inflate: неверный повтор');
+                    var prev = lens[lens.length - 1], rep = 3 + bits(2);
+                    for (i = 0; i < rep; i++) lens.push(prev);
+                } else if (sym === 17) {
+                    var rep2 = 3 + bits(3);
+                    for (i = 0; i < rep2; i++) lens.push(0);
+                } else {
+                    var rep3 = 11 + bits(7);
+                    for (i = 0; i < rep3; i++) lens.push(0);
+                }
+            }
+            if (lens.length !== n) throw new Error('inflate: неверные длины кодов');
+            codes(build(lens.slice(0, hlit)), build(lens.slice(hlit)));
+        } else throw new Error('inflate: неизвестный тип блока');
+        if (last) break;
+    }
+    return new Uint8Array(out);
+}
+
+// ---------- Чтение ZIP (.docx) ----------
+function unzipDocx(buf) {
+    var i, eocd = -1;
+    for (i = buf.length - 22; i >= 0; i--) {
+        if (buf[i] === 0x50 && buf[i + 1] === 0x4B && buf[i + 2] === 0x05 && buf[i + 3] === 0x06) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Это не .docx-файл (ZIP-контейнер не найден).');
+    var count  = buf[eocd + 10] + buf[eocd + 11] * 256;
+    var cdOff  = buf[eocd + 16] + buf[eocd + 17] * 256 + buf[eocd + 18] * 65536 + buf[eocd + 19] * 16777216;
+    var entries = {}, p = cdOff, n, k;
+    for (n = 0; n < count; n++) {
+        if (!(buf[p] === 0x50 && buf[p + 1] === 0x4B && buf[p + 2] === 0x01 && buf[p + 3] === 0x02))
+            throw new Error('ZIP: повреждён центральный каталог.');
+        var method   = buf[p + 10] + buf[p + 11] * 256;
+        var csize    = buf[p + 20] + buf[p + 21] * 256 + buf[p + 22] * 65536 + buf[p + 23] * 16777216;
+        var nameLen  = buf[p + 28] + buf[p + 29] * 256;
+        var extraLen = buf[p + 30] + buf[p + 31] * 256;
+        var commLen  = buf[p + 32] + buf[p + 33] * 256;
+        var lho      = buf[p + 42] + buf[p + 43] * 256 + buf[p + 44] * 65536 + buf[p + 45] * 16777216;
+        var name = '';
+        for (k = 0; k < nameLen; k++) name += String.fromCharCode(buf[p + 46 + k]);
+        var lnameLen  = buf[lho + 26] + buf[lho + 27] * 256;
+        var lextraLen = buf[lho + 28] + buf[lho + 29] * 256;
+        var dataStart = lho + 30 + lnameLen + lextraLen;
+        var cdata = buf.subarray(dataStart, dataStart + csize);
+        if (method === 0) entries[name] = cdata;
+        else if (method === 8) entries[name] = inflateBytes(cdata);
+        else throw new Error('ZIP: неподдерживаемый метод сжатия ' + method);
+        p += 46 + nameLen + extraLen + commLen;
+    }
+    if (!entries['word/document.xml']) throw new Error('В файле не найден текст документа (word/document.xml).');
+    return entries;
+}
+
+// ---------- Запись ZIP (.docx) ----------
+function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+
+function zipCreate(entries) {
+    var parts = [], central = [], offset = 0, names = Object.keys(entries), i, k;
+    for (i = 0; i < names.length; i++) {
+        var name = names[i], data = entries[name];
+        var nameBytes = [];
+        for (k = 0; k < name.length; k++) nameBytes.push(name.charCodeAt(k) & 255);
+        var crc = crc32(data), sz = data.length;
+        var local = [0x50,0x4B,3,4].concat(u16(20), u16(0), u16(0), u16(0), u16(0),
+                     u32(crc), u32(sz), u32(sz), u16(nameBytes.length), u16(0));
+        parts.push(new Uint8Array(local), new Uint8Array(nameBytes), data);
+        var cent = [0x50,0x4B,1,2].concat(u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+                    u32(crc), u32(sz), u32(sz), u16(nameBytes.length), u16(0), u16(0), u16(0), u16(0),
+                    u32(0), u32(offset));
+        central.push(new Uint8Array(cent), new Uint8Array(nameBytes));
+        offset += 30 + nameBytes.length + sz;
+    }
+    var cdSize = 0;
+    for (i = 0; i < central.length; i++) cdSize += central[i].length;
+    var eocd = new Uint8Array([0x50,0x4B,5,6].concat(u16(0), u16(0), u16(names.length), u16(names.length),
+               u32(cdSize), u32(offset), u16(0)));
+    var total = offset + cdSize + 22, res = new Uint8Array(total), ptr = 0;
+    for (i = 0; i < parts.length; i++) { res.set(parts[i], ptr); ptr += parts[i].length; }
+    for (i = 0; i < central.length; i++) { res.set(central[i], ptr); ptr += central[i].length; }
+    res.set(eocd, ptr);
+    return res;
+}
+
+// ---------- XML-помощники ----------
+function xmlUnescape(s) {
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+            .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function xmlEscape(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function decodeUtf8(u8) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder('utf-8').decode(u8);
+    return Buffer.from(u8).toString('utf-8'); // только Node
+}
+function encodeUtf8(s) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s);
+    return new Uint8Array(Buffer.from(s, 'utf-8')); // только Node
+}
+
+var P_RE = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>|<w:p(?:\s[^>]*)?\/>/g;
+
+function extractParas(docXml) {
+    var res = [], m;
+    P_RE.lastIndex = 0;
+    while ((m = P_RE.exec(docXml))) res.push(m[0]);
+    return res;
+}
+
+function paraText(pxml) {
+    var re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g, out = '', m;
+    while ((m = re.exec(pxml))) out += xmlUnescape(m[1]);
+    return out;
+}
+
+// ---------- Сравнение текстов ----------
+function tokens(t) { return t.match(/\S+\s*/g) || []; }
+
+function diffOps(a, b) {
+    var n = a.length, m = b.length, i, j;
+    var dp = [];
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1)); dp[i][0] = 0; }
+    for (j = 0; j <= m; j++) dp[0][j] = 0;
+    for (i = 1; i <= n; i++)
+        for (j = 1; j <= m; j++)
+            dp[i][j] = (a[i - 1] === b[j - 1]) ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    var raw = [], x = n, y = m;
+    while (x > 0 || y > 0) {
+        if (x > 0 && y > 0 && a[x - 1] === b[y - 1]) { raw.push(['equal', x - 1, x, y - 1, y]); x--; y--; }
+        else if (y > 0 && (x === 0 || dp[x][y - 1] >= dp[x - 1][y])) { raw.push(['insert', x, x, y - 1, y]); y--; }
+        else { raw.push(['delete', x - 1, x, y, y]); x--; }
+    }
+    raw.reverse();
+    var ops = [], cur = null, r, t;
+    for (r = 0; r < raw.length; r++) {
+        t = raw[r];
+        if (t[0] === 'equal') { cur = null; ops.push(t); continue; }
+        if (cur && t[1] === cur[2] && t[3] === cur[4]) {
+            cur[2] = t[2]; cur[4] = t[4];
+        } else {
+            cur = [t[0] === 'insert' ? 'insert' : 'replace', t[1], t[2], t[3], t[4]];
+            ops.push(cur);
+        }
+    }
+    for (r = 0; r < ops.length; r++) {
+        if (ops[r][0] === 'insert' && ops[r][2] > ops[r][1]) ops[r][0] = 'replace';
+    }
+    return ops;
+}
+
+function diffChunks(oldT, newT) {
+    var a = tokens(oldT), b = tokens(newT), chunks = [], o, i, k;
+    var ops = diffOps(a, b);
+    for (o = 0; o < ops.length; o++) {
+        var tag = ops[o][0], i1 = ops[o][1], i2 = ops[o][2], j1 = ops[o][3], j2 = ops[o][4];
+        if (tag === 'equal') for (i = i1; i < i2; i++) chunks.push([a[i], null]);
+        else if (tag === 'delete') for (i = i1; i < i2; i++) chunks.push([a[i], 'del']);
+        else if (tag === 'insert') for (i = j1; i < j2; i++) chunks.push([b[i], 'new']);
+        else {
+            for (i = i1; i < i2; i++) chunks.push([a[i], 'del']);
+            for (i = j1; i < j2; i++) chunks.push([b[i], 'new']);
+        }
+    }
+    return chunks;
+}
+
+
+// ---------- Правки ----------
+function norm(s) { return s.replace(/[\s«»"]+/g, ' ').trim().toLowerCase(); }
+
+function cleanWord(raw) {
+    var s = raw.trim().replace(/^«/, '');
+    if (/»\.\s*$/.test(s)) {
+        var head = s.slice(0, -2);
+        s = head + (/\.\s*$/.test(head.trimEnd()) ? '' : '.');
+    } else if (/»\s*$/.test(s)) s = s.slice(0, -1);
+    return s.replace(/\s+$/, '');
+}
+
+var RPR_ORDER = ['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike',
+    'outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color',
+    'spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText',
+    'vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
+
+function getTemplateRPr(pxml) {
+    var m = /<w:rPr[\s\S]*?<\/w:rPr>/.exec(pxml);
+    return m ? m[0] : '';
+}
+
+function addStyle(rPr, style) {
+    var inner = '';
+    if (rPr) {
+        var m = /^<w:rPr[^>]*>([\s\S]*)<\/w:rPr>$/.exec(rPr);
+        inner = m ? m[1] : rPr.replace(/^<w:rPr[^>]*>/, '').replace(/<\/w:rPr>$/, '');
+    }
+    var tags = [], re = /<w:([A-Za-z0-9]+)(?:\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/w:\1>)/g, mm;
+    while ((mm = re.exec(inner))) tags.push(mm[0]);
+    tags = tags.filter(function (t) { return !/^<w:(strike|color|highlight)[\s>\/]/.test(t); });
+    var adds = [];
+    if (style === 'del') adds = ['<w:strike/>', '<w:color w:val="C00000"/>'];
+    else if (style === 'new') adds = ['<w:highlight w:val="yellow"/>'];
+    else if (style === 'add') adds = ['<w:highlight w:val="green"/>'];
+    if (style) {
+        for (var a = 0; a < adds.length; a++) {
+            var nm = /^<w:([A-Za-z0-9]+)/.exec(adds[a])[1];
+            var rank = RPR_ORDER.indexOf(nm), placed = false;
+            for (var i = 0; i < tags.length; i++) {
+                var onm = /^<w:([A-Za-z0-9]+)/.exec(tags[i])[1];
+                var orank = RPR_ORDER.indexOf(onm);
+                if (orank > rank) { tags.splice(i, 0, adds[a]); placed = true; break; }
+            }
+            if (!placed) tags.push(adds[a]);
+        }
+    }
+    return '<w:rPr>' + tags.join('') + '</w:rPr>';
+}
+
+function buildRun(text, rPr, style) {
+    var rp = style ? addStyle(rPr || '', style) : (rPr || '');
+    return '<w:r>' + rp +
+           '<w:t xml:space="preserve">' + xmlEscape(text) + '</w:t></w:r>';
+}
+
+function setRuns(pxml, chunks) {
+    var rPr = getTemplateRPr(pxml);
+    var inner = pxml.replace(/<w:r\s*\/>/g, '').replace(/<w:r\b[\s\S]*?<\/w:r>/g, '');
+    var runs = '';
+    for (var i = 0; i < chunks.length; i++)
+        runs += buildRun(chunks[i][0], rPr, chunks[i][1]);
+    return inner.replace(/<\/w:p>\s*$/, runs + '</w:p>');
+}
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+// ==================== Универсальный парсер правок ====================
+
+var ORDINALS = { 'первый': 1, 'второй': 2, 'третий': 3, 'четвертый': 4,
+    'пятый': 5, 'шестой': 6, 'седьмой': 7, 'восьмой': 8, 'девятый': 9, 'десятый': 10 };
+
+function parseLabel(t) {
+    var m = /^[\s\u00A0]*((?:\d+\.)*\d+)[.)\s]/.exec(t);
+    return m ? m[1] : null;
+}
+
+function cmpLabel(a, b) {
+    var A = a.split('.'), B = b.split('.'), i;
+    for (i = 0; i < Math.max(A.length, B.length); i++) {
+        var x = parseInt(A[i] || '0', 10), y = parseInt(B[i] || '0', 10);
+        if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+}
+
+function phraseRe(words) {
+    var parts = String(words).replace(/[«»"]+/g, ' ').trim().split(/\s+/).map(escapeRe);
+    return new RegExp(parts.join('[\\s\\u00A0]+'), 'i');
+}
+
+// Блок новой редакции заканчивается на строке с точкой, точкой с запятой,
+// закрывающей кавычкой или сочетанием кавычка+точка (исправлено: «…месяц.» больше не тянет за собой следующую инструкцию).
+function blockEnd(texts, from) {
+    var j, last = from;
+    var quoted = /«[^»]*$/.test(texts[from].trim());
+    for (j = from; j < texts.length; j++) {
+        if (!texts[j].trim()) continue;
+        last = j;
+        var t = texts[j].trim();
+        if (quoted) {
+            if (/»\s*\.?\s*$/.test(t)) break;
+        } else {
+            if (j > from && (/^\d+\.\d/.test(t) || /^(изложить|внести|дополнить|исключить|признать|утвердить)/i.test(t))) break;
+            if (/[.;»"]\s*$/.test(t)) break;
+        }
+    }
+    return last;
+}
+
+function takeBlock(texts, from) {
+    var lines = [], j;
+    for (j = from; j <= blockEnd(texts, from); j++)
+        if (texts[j].trim()) lines.push(cleanWord(texts[j]));
+    return lines;
+}
+
+function parseEdits(texts) {
+    var edits = [], warnings = [], i = 0, j, t, tl, m, block;
+
+    while (i < texts.length) {
+        t = texts[i];
+        tl = t.toLowerCase().replace(/[\u00A0]+/g, ' ');
+
+        // --- 1. Изложить пункт (или его абзац) в новой редакции ---
+        if (/редакц/.test(tl) && /излож/.test(tl)) {
+            m = /пункт[ау]?\s+((?:\d+\.)*\d+)/i.exec(t);
+            if (m) {
+                var abz = null, mabz = /абзац\s+(первый|второй|третий|четвертый|пятый|шестой|седьмой|восьмой|девятый|десятый)/i.exec(t);
+                if (mabz) abz = ORDINALS[mabz[1].toLowerCase()] || null;
+                else { var mdig = /абзац\s+(\d+)/i.exec(t); if (mdig) abz = parseInt(mdig[1], 10); }
+                block = takeBlock(texts, i + 1);
+                if (block.length) {
+                    edits.push({ kind: 'replace', clause: m[1], abz: abz, lines: block });
+                    i = blockEnd(texts, i + 1) + 1;
+                    continue;
+                }
+            }
+        }
+
+        // --- 2. Дополнить пунктом X (следующего содержания) ---
+        m = /дополнить\s+(?:[а-яё]+\s+)?пункт(?:ами|ом|ы)?\s+((?:\d+\.)*\d+)(?:\s*[-–—]\s*((?:\d+\.)*\d+))?/i.exec(t);
+        if (m && !/словами\s+«/.test(tl)) {
+            block = takeBlock(texts, i + 1);
+            if (block.length) {
+                edits.push({ kind: 'add', clause: m[1], clauseEnd: m[2] || null, lines: block });
+                i = blockEnd(texts, i + 1) + 1;
+                continue;
+            }
+        }
+
+        // --- 3. Дополнить словами ---
+        m = /(?:в\s+)?(?:пункт[еау]?\s+((?:\d+\.)*\d+)\s+)?после\s+слов\s+«([^»]+)»\s*,?\s*дополнить\s+(?:их\s+)?словами\s+«([^»]+)»/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'addWords', clause: m[1] || null, after: m[2], words: m[3], atEnd: false });
+            i++;
+            continue;
+        }
+        m = /дополнить\s+(?:этот\s+|его\s+)?пункт[ау]?\s+((?:\d+\.)*\d+)\s+(?:после\s+слов\s+«([^»]+)»\s*,?\s*)?словами\s+«([^»]+)»/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'addWords', clause: m[1], after: m[2] || null, words: m[3], atEnd: !m[2] });
+            i++;
+            continue;
+        }
+        m = /(?:в\s+)?пункт[еау]?\s+((?:\d+\.)*\d+)\s+дополнить\s+словами\s+«([^»]+)»/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'addWords', clause: m[1], after: null, words: m[2], atEnd: true });
+            i++;
+            continue;
+        }
+
+        // --- 4. Исключить пункт(ы) ---
+        m = /исключить\s+пункт(?:ы|а)?\s+(.+)$/i.exec(t);
+        if (m) {
+            var nums = (m[1].match(/(?:\d+\.)*\d+/g) || []);
+            j = i;
+            while (!nums.length && j + 1 < texts.length && !/[.;»"]\s*$/.test(texts[j].trim())) {
+                j++;
+                nums = (texts[j].match(/(?:\d+\.)*\d+/g) || []);
+            }
+            if (nums.length) {
+                edits.push({ kind: 'exclude', clauses: nums });
+                if (nums.length > 1) warnings.push('Исключается несколько пунктов (' + nums.join(', ') + ') — проверьте нумерацию последующих пунктов.');
+                i = j + 1;
+                continue;
+            }
+        }
+        m = /пункт[ау]?\s+((?:\d+\.)*\d+)\s*(?:—|-)?\s*(?:исключить|признать\s+утратившим)/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'exclude', clauses: [m[1]] });
+            i++;
+            continue;
+        }
+
+        // --- 5. Исключить слова ---
+        m = /(?:в\s+)?(?:пункт[еау]?\s+((?:\d+\.)*\d+)[^«]*)?исключить\s+слов[ао]?[ы]?\s+«([^»]+)»/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'excludeWords', clause: m[1] || null, words: m[2] });
+            i++;
+            continue;
+        }
+
+        // --- 6. Заменить слова/цифры (оба порядка слов) ---
+        m = /«([^»]+)»\s+заменить\s+(?:слов[ао]м(?:и)?|цифр(?:ами|ой)|на)\s+«?([^»"]+?)»?(?:\s*[.;]|$)/i.exec(t);
+        if (m) {
+            var mc = /пункт[еау]?\s+((?:\d+\.)*\d+)/i.exec(t.slice(0, m.index));
+            edits.push({ kind: 'replaceWords', clause: mc ? mc[1] : null, old: m[1], neu: m[2] });
+            i++;
+            continue;
+        }
+        m = /(?:в\s+)?(?:пункт[еау]?\s+((?:\d+\.)*\d+)[^«]*)?заменить\s+(?:слово|слова|цифр[уы]?)\s+«([^»]+)»\s+(?:словом|словами|цифрами)?\s*(?:на\s+)?«?([^»"]+?)»?(?:\s*[.;]|$)/i.exec(t);
+        if (m) {
+            edits.push({ kind: 'replaceWords', clause: m[1] || null, old: m[2], neu: m[3] });
+            i++;
+            continue;
+        }
+
+        // --- Нераспознанная инструкция ---
+        if (/(?:внести\s+изменени|излож|замени|дополн|исключ|утрат)/.test(tl) &&
+            /пункт|абзац|слов/.test(tl) && /«/.test(t)) {
+            warnings.push('Не распознана формулировка: «' + t.trim().slice(0, 160) + '» — правка не внесена.');
+        }
+        i++;
+    }
+    warnings = warnings.filter(function (w, wi) { return warnings.indexOf(w) === wi; });
+    return { edits: edits, warnings: warnings };
+}
+
+// ==================== Применение правок ====================
+
+function findClauseRange(texts, clause) {
+    var i, j;
+    for (i = 0; i < texts.length; i++) {
+        if (parseLabel(texts[i]) === clause) {
+            var ei = texts.length;
+            for (j = i + 1; j < texts.length; j++) {
+                var lb = parseLabel(texts[j]);
+                if (lb && cmpLabel(lb, clause) > 0) { ei = j; break; }
+            }
+            return { start: i, end: ei };
+        }
+    }
+    return null;
+}
+
+function tidySpaces(s) {
+    return s.replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.;:%)])/g, '$1').trim();
+}
+
+function applyWords(paras, edit, mode, highlight, log, notes) {
+    var texts = paras.map(paraText);
+    var phrase = (mode === 'replaceWords') ? edit.old : (mode === 'addWords' ? (edit.after || edit.words) : edit.words);
+    var re = phraseRe(phrase);
+    var startI = 0, endI = texts.length, i;
+    if (edit.clause) {
+        var rg = findClauseRange(texts, edit.clause);
+        if (!rg) { notes.push('Пункт ' + edit.clause + ' не найден в исходном документе.'); return; }
+        startI = rg.start; endI = rg.end;
+    }
+    var hits = [];
+
+    if (mode === 'addWords' && edit.atEnd) {
+        var last = endI - 1;
+        if (last < startI) { notes.push('Пункт ' + edit.clause + ' пуст.'); return; }
+        hits = [last];
+    } else {
+        for (i = startI; i < endI; i++)
+            if (re.test(texts[i])) hits.push(i);
+        if (!hits.length && edit.clause) {
+            for (i = 0; i < texts.length; i++)
+                if (re.test(texts[i])) { hits = [i]; break; }
+            if (hits.length) notes.push('Фраза не найдена в пункте ' + edit.clause + ', правка применена в другом месте — проверьте вручную.');
+        }
+    }
+    if (!hits.length) {
+        notes.push((mode === 'replaceWords' ? 'Слова «' + edit.old + '» не найдены' :
+                    mode === 'excludeWords' ? 'Слова «' + edit.words + '» не найдены' :
+                    'Фраза для вставки не найдена') + (edit.clause ? ' в пункте ' + edit.clause : '') + '.');
+        return;
+    }
+    if (mode !== 'addWords' && !edit.clause && hits.length > 1)
+        notes.push('Правка применена ко всем ' + hits.length + ' вхождениям в документе.');
+
+    var target = (mode === 'addWords') ? hits[0] : null;
+    for (var h = 0; h < hits.length; h++) {
+        if (target !== null && hits[h] !== target) continue;
+        applyWordsOne(paras, hits[h], edit, mode, highlight, log);
+    }
+}
+
+function applyWordsOne(paras, hit, edit, mode, highlight, log) {
+    var texts = paras.map(paraText);
+    var re = phraseRe((mode === 'replaceWords') ? edit.old : (mode === 'addWords' ? (edit.after || edit.words) : edit.words));
+    var oldT = texts[hit], newT;
+    if (mode === 'excludeWords') {
+        newT = tidySpaces(oldT.replace(new RegExp(re.source, 'gi'), ' '));
+    } else if (mode === 'replaceWords') {
+        newT = tidySpaces(oldT.replace(new RegExp(re.source, 'gi'), edit.neu));
+    } else if (edit.atEnd) {
+        newT = oldT.replace(/\s+$/, '') + ' ' + edit.words;
+    } else {
+        var mm2 = re.exec(oldT);
+        if (mm2) {
+            var insAt = mm2.index + mm2[0].length;
+            var tailTxt = oldT.slice(insAt);
+            newT = oldT.slice(0, insAt) + ' ' + edit.words + tailTxt;
+        }
+    }
+    var chunks = highlight ? diffChunks(oldT, newT) : [[newT, null]];
+    paras[hit] = setRuns(paras[hit], chunks);
+    log.push({ clause: edit.clause || ('абзац ' + (hit + 1)), was: oldT.trim(), now: newT });
+}
+
+function applyEdit(paras, edit, highlight, log, notes, insertedAfter) {
+    var texts = paras.map(paraText), i, k;
+
+    switch (edit.kind) {
+
+    case 'replace': {
+        var range = findClauseRange(texts, edit.clause);
+        if (!range) { notes.push('Пункт ' + edit.clause + ' не найден в исходном документе — правка не внесена.'); return; }
+        var ci = range.start, ei = range.end;
+        if (edit.abz != null) {
+            var pos = ci + edit.abz - 1;
+            if (pos < ci || pos >= ei) { notes.push('Пункт ' + edit.clause + ': абзац ' + edit.abz + ' не найден.'); return; }
+            var oldT = texts[pos], newT = edit.lines[0];
+            var chunks = highlight ? diffChunks(oldT, newT) : [[newT, null]];
+            paras[pos] = setRuns(paras[pos], chunks);
+            log.push({ clause: edit.clause, was: oldT.trim(), now: newT });
+            return;
+        }
+        var oldLines = texts.slice(ci, ei);
+        var ops = diffOps(oldLines.map(norm), edit.lines.map(norm)), op, oi, kk;
+        for (oi = 0; oi < ops.length; oi++) {
+            op = ops[oi];
+            if (op[0] === 'equal') continue;
+            var i1 = op[1], i2 = op[2], j1 = op[3], j2 = op[4];
+            for (kk = 0; kk < i2 - i1; kk++) {
+                var idx = ci + i1 + kk;
+                if (op[0] === 'replace' && j1 + kk < edit.lines.length) {
+                    var oldL = oldLines[i1 + kk], newL = edit.lines[j1 + kk];
+                    paras[idx] = setRuns(paras[idx], highlight ? diffChunks(oldL, newL) : [[newL, null]]);
+                    log.push({ clause: edit.clause, was: oldL.trim(), now: newL });
+                } else if (op[0] === 'delete' || (op[0] === 'replace' && j1 + kk >= edit.lines.length)) {
+                    paras[idx] = highlight ? setRuns(paras[idx], [[texts[idx], 'del']]) : '<w:p/>';
+                    log.push({ clause: edit.clause, was: texts[idx].trim(), now: '(удалено)' });
+                }
+            }
+            if ((op[0] === 'replace' || op[0] === 'insert') && (j2 - j1) > (i2 - i1)) {
+                var anchor = ci + i2 - 1, extra = [];
+                for (kk = i2 - i1; kk < j2 - j1; kk++) {
+                    extra.push(setRuns(paras[anchor], [[edit.lines[j1 + kk], highlight ? 'add' : null]]));
+                    log.push({ clause: edit.clause, was: '(добавлено)', now: edit.lines[j1 + kk] });
+                }
+                if (!insertedAfter[anchor]) insertedAfter[anchor] = [];
+                insertedAfter[anchor] = insertedAfter[anchor].concat(extra);
+            }
+        }
+        return;
+    }
+
+    case 'add': {
+        var pos = -1;
+        for (i = 0; i < texts.length; i++) {
+            var lb = parseLabel(texts[i]);
+            if (lb && cmpLabel(lb, edit.clause) > 0) { pos = i; break; }
+        }
+        if (pos < 0) pos = texts.length;
+        var anchorIdx = pos - 1;
+        if (anchorIdx < 0) { notes.push('Не найдено место для вставки пункта ' + edit.clause + '.'); return; }
+        var anchorP = paras[anchorIdx], extra2 = [];
+        for (k = 0; k < edit.lines.length; k++)
+            extra2.push(setRuns(anchorP, [[edit.lines[k], highlight ? 'add' : null]]));
+        if (!insertedAfter[anchorIdx]) insertedAfter[anchorIdx] = [];
+        insertedAfter[anchorIdx] = insertedAfter[anchorIdx].concat(extra2);
+        log.push({ clause: edit.clause, was: '(нет)', now: edit.lines.join(' ').trim() });
+        if (edit.clauseEnd)
+            notes.push('Вставлен блок пунктов ' + edit.clause + '–' + edit.clauseEnd + '; проверьте нумерацию последующих пунктов.');
+        return;
+    }
+
+    case 'exclude': {
+        var anyFound = false;
+        for (var c = 0; c < edit.clauses.length; c++) {
+            var rg2 = findClauseRange(texts, edit.clauses[c]);
+            if (!rg2) { notes.push('Пункт ' + edit.clauses[c] + ' не найден — не исключён.'); continue; }
+            anyFound = true;
+            for (k = rg2.start; k < rg2.end; k++)
+                paras[k] = highlight ? setRuns(paras[k], [[texts[k], 'del']]) : '<w:p/>';
+            log.push({ clause: edit.clauses[c], was: texts.slice(rg2.start, rg2.end).join(' ').trim(), now: '(исключено)' });
+        }
+        if (anyFound) notes.push('Исключены пункты: не забудьте перенумеровать последующие пункты документа.');
+        return;
+    }
+
+    case 'excludeWords':
+        applyWords(paras, edit, 'excludeWords', highlight, log, notes);
+        return;
+
+    case 'replaceWords':
+        applyWords(paras, edit, 'replaceWords', highlight, log, notes);
+        return;
+
+    case 'addWords':
+        applyWords(paras, edit, 'addWords', highlight, log, notes);
+        return;
+    }
+}
+
+
+// ==================== Главная функция слияния ====================
+
+function mergeDocs(contractEntries, agreeEntries, highlight) {
+    var docXml = decodeUtf8(contractEntries['word/document.xml']);
+    var agrXml = decodeUtf8(agreeEntries['word/document.xml']);
+    var paras = extractParas(docXml), agrParas = extractParas(agrXml);
+    var parsed = parseEdits(agrParas.map(paraText));
+    var edits = parsed.edits, notes = parsed.warnings.slice();
+    if (!edits.length)
+        return { error: 'В файле изменений не найдено ни одной правки. Проверьте формулировки — список тех, что понимает программа, есть на странице.' };
+
+    var insertedAfter = {}, log = [];
+
+    for (var e = 0; e < edits.length; e++)
+        applyEdit(paras, edits[e], highlight, log, notes, insertedAfter);
+
+    var out = '', last = 0, m, idx = 0;
+    P_RE.lastIndex = 0;
+    while ((m = P_RE.exec(docXml))) {
+        out += docXml.slice(last, m.index);
+        out += (paras[idx] !== undefined) ? paras[idx] : m[0];
+        if (insertedAfter[idx]) out += insertedAfter[idx].join('');
+        last = m.index + m[0].length;
+        idx++;
+    }
+    out += docXml.slice(last);
+
+    var preview = [], withIns = [];
+    for (idx = 0; idx < paras.length; idx++) {
+        withIns.push(paras[idx]);
+        if (insertedAfter[idx]) withIns = withIns.concat(insertedAfter[idx]);
+    }
+    for (var i2 = 0; i2 < withIns.length; i2++) {
+        var px = withIns[i2], t = paraText(px);
+        var runs = /<w:r\b[\s\S]*?<\/w:r>/g, r, hasStyle = false, html = '', rm;
+        while ((rm = runs.exec(px))) {
+            var txt = '', tm, tre = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g;
+            while ((tm = tre.exec(rm[0]))) txt += xmlUnescape(tm[1]);
+            var cls = /<w:strike\/>/.test(rm[0]) ? 'del' :
+                      /<w:highlight w:val="yellow"\/>/.test(rm[0]) ? 'new' :
+                      /<w:highlight w:val="green"\/>/.test(rm[0]) ? 'add' : '';
+            if (cls) hasStyle = true;
+            html += cls ? '<span class="' + cls + '">' + xmlEscape(txt) + '</span>' : xmlEscape(txt);
+        }
+        if (t.trim()) preview.push('<p' + (hasStyle ? ' class="changed"' : '') + '>' + (html || xmlEscape(t)) + '</p>');
+    }
+    preview = preview.join('\n');
+
+    var outEntries = {}, key;
+    for (key in contractEntries) outEntries[key] = contractEntries[key];
+    outEntries['word/document.xml'] = encodeUtf8(out);
+
+    return { entries: outEntries, log: log, preview: preview, notes: notes };
+}
+
+function buildLogText(log, notes, reqList) {
+    var s = 'ЖУРНАЛ ИЗМЕНЕНИЙ\n\n';
+    if (reqList && reqList.length) {
+        s += 'Внесённые документы:\n';
+        for (var i = 0; i < reqList.length; i++) s += (i + 1) + '. ' + reqList[i] + '\n';
+        s += '\n';
+    }
+    for (i = 0; i < log.length; i++) {
+        s += '[' + (log[i].src ? log[i].src + ' | ' : '') + log[i].clause + ']\n';
+        s += '- Было:   ' + log[i].was + '\n- Стало:  ' + log[i].now + '\n\n';
+    }
+    for (i = 0; i < notes.length; i++) s += '[!] ' + notes[i] + '\n';
+    return s;
+}
+
+// ---------- Старый формат .doc и сборка .docx из текста ----------
+var DOC_MAGIC = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+
+function isZip(buf) { return buf[0] === 0x50 && buf[1] === 0x4B; }
+function isOldDoc(buf) {
+    for (var i = 0; i < 8; i++) if (buf[i] !== DOC_MAGIC[i]) return false;
+    return true;
+}
+
+var XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+
+function docxFromText(text) {
+    var lines = text.split('\n'), body = '', i, t;
+    for (i = 0; i < lines.length; i++) {
+        t = lines[i];
+        body += t.trim()
+            ? '<w:p><w:r><w:t xml:space="preserve">' + xmlEscape(t.replace(/^ +/, function (m) { return Array(m.length + 1).join('\u00A0'); })) + '</w:t></w:r></w:p>'
+            : '<w:p/>';
+    }
+    var documentXml = XML_DECL +
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+        '<w:body>' + body + '<w:sectPr/></w:body></w:document>';
+    var contentTypes = XML_DECL +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+        '</Types>';
+    var rels = XML_DECL +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+        '</Relationships>';
+    var docRels = XML_DECL +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>';
+    return zipCreate({
+        '[Content_Types].xml': encodeUtf8(contentTypes),
+        '_rels/.rels': encodeUtf8(rels),
+        'word/_rels/document.xml.rels': encodeUtf8(docRels),
+        'word/document.xml': encodeUtf8(documentXml)
+    });
+}
+
+// Читает файл в набор ZIP-записей; для старого .doc извлекает текст и собирает упрощённый .docx.
+function loadDocumentFile(buf) {
+    if (isZip(buf)) return { entries: unzipDocx(buf), warning: '' };
+    if (isOldDoc(buf)) {
+        var text = docReader.extractDocText(buf);
+        return { entries: unzipDocx(docxFromText(text)),
+                 warning: 'Файл в старом формате .doc: итоговый документ будет без исходного оформления (шрифты и таблицы не сохраняются). Для полного оформления пересохраните исходник в Word как .docx.' };
+    }
+    throw new Error('Неизвестный формат файла: это не .docx и не старый .doc.');
+}
+
+// ---------- Реквизиты документа изменений ----------
+// Ищет заголовок («СОГЛАШЕНИЕ…», «ДОПОЛНЕНИЕ…», «ПРОТОКОЛ…», «ПРИКАЗ…»);
+// если в строке есть номер, но нет даты — смотрит на следующую строку (частый случай:
+// «СОГЛАШЕНИЕ № 1» / «к трудовому договору от 23.07.2025 № 19»).
+function extractRequisites(texts, fileName) {
+    var KW = /^(соглашени[еяю]|дополнени[еяю]|протокол|приказ|изменение|распоряжение)(?![а-яё])/i;
+    var DATE = /от\s+\d{1,2}[.\-/]\d{1,2}[.\-/]\d{2,4}/i;
+    var NUM = /№\s*[\w\d\/-]+/i;
+    var STOP = /^(пункт|дополнить|исключить|заменить|\d)/i;
+    var i, t;
+    for (i = 0; i < texts.length && i < 30; i++) {
+        t = texts[i].replace(/\s+/g, ' ').trim();
+        if (!t || !KW.test(t)) continue;
+        var res = t, j = i + 1, taken = 0;
+        while (!DATE.test(res) && taken < 2 && j < texts.length) {
+            var nt = texts[j].replace(/\s+/g, ' ').trim();
+            if (!nt) { j++; continue; }
+            if (KW.test(nt) || STOP.test(nt) || nt.length > 140) break;
+            res += ' ' + nt;
+            taken++;
+            j++;
+        }
+        if (DATE.test(res) || NUM.test(res)) {
+            res = res.replace(/\s+/g, ' ').trim();
+            return res.length > 200 ? res.slice(0, 200) + '…' : res;
+        }
+    }
+    return fileName || 'документ изменений';
+}
+
+// ---------- Примечание о внесённых изменениях ----------
+function insertNote(entries, reqList) {
+    if (!reqList || !reqList.length) return;
+    var docXml = decodeUtf8(entries['word/document.xml']);
+    var note = '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">В документ внесены изменения следующими документами:</w:t></w:r></w:p>';
+    for (var i = 0; i < reqList.length; i++)
+        note += '<w:p><w:r><w:t xml:space="preserve">' + xmlEscape((i + 1) + '. ' + reqList[i]) + '</w:t></w:r></w:p>';
+    var pos = docXml.lastIndexOf('<w:sectPr');
+    if (pos < 0) pos = docXml.lastIndexOf('</w:body>');
+    if (pos < 0) return;
+    docXml = docXml.slice(0, pos) + note + docXml.slice(pos);
+    entries['word/document.xml'] = encodeUtf8(docXml);
+}
+
+// ---------- Поочерёдное сведение цепочкой ----------
+// Первый документ изменений применяется к исходнику, второй — к уже изменённому и т.д.
+// В журнал добавляется источник каждой правки, в итоговые файлы — примечание со списком реквизитов.
+function mergeChain(srcEntries, agrFiles, highlight) {
+    function copy(e) { var o = {}, k; for (k in e) o[k] = e[k]; return o; }
+    var curC = copy(srcEntries), curH = copy(srcEntries);
+    var log = [], notes = [], reqList = [], total = 0, lastPreview = '';
+    for (var f = 0; f < agrFiles.length; f++) {
+        var agr = agrFiles[f];
+        var agrTexts = extractParas(decodeUtf8(agr.entries['word/document.xml'])).map(paraText);
+        var req = extractRequisites(agrTexts, agr.name);
+        reqList.push(req);
+        var resC = mergeDocs(curC, agr.entries, false);
+        if (resC.error)
+            return { error: 'Документ изменений №' + (f + 1) + ' (' + req + '): ' + resC.error };
+        curC = resC.entries;
+        for (var l = 0; l < resC.log.length; l++)
+            log.push({ src: 'Изменение ' + (f + 1) + ' — ' + req, clause: resC.log[l].clause,
+                       was: resC.log[l].was, now: resC.log[l].now });
+        for (var nn = 0; nn < resC.notes.length; nn++) notes.push('[' + req + '] ' + resC.notes[nn]);
+        total += resC.log.length;
+        if (highlight) {
+            var resH = mergeDocs(curH, agr.entries, true);
+            if (resH.error) return { error: 'Документ изменений №' + (f + 1) + ' (' + req + '): ' + resH.error };
+            curH = resH.entries;
+            lastPreview = resH.preview;
+        }
+    }
+    if (!total)
+        return { error: 'В документах изменений не найдено ни одной правки. Проверьте формулировки — список тех, что понимает программа, есть на странице.' };
+    var cleanOut = copy(curC);
+    insertNote(cleanOut, reqList);
+    var hlOut = null;
+    if (highlight) {
+        hlOut = copy(curH);
+        insertNote(hlOut, reqList);
+    }
+    return { clean: { entries: cleanOut, log: log, notes: notes },
+             hl: hlOut ? { entries: hlOut, preview: lastPreview } : null,
+             reqList: reqList, total: total };
+}
+
+// ---------- Сравнение двух документов ----------
+function escCmp(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function cmpExtract(entries) {
+    var xml = decodeUtf8(entries['word/document.xml']);
+    return extractParas(xml).map(paraText).filter(function (t) { return t.trim() !== ''; });
+}
+
+function cmpWordHtml(oldT, newT) {
+    var chunks = diffChunks(oldT, newT), out = '';
+    for (var i = 0; i < chunks.length; i++) {
+        var c = chunks[i], s = escCmp(c[0]);
+        if (c[1] === 'del') out += '<del class="cmpNew">' + s + '</del>';
+        else if (c[1] === 'new') out += '<ins class="cmpNew">' + s + '</ins>';
+        else out += s;
+    }
+    return out;
+}
+
+function cmpBuild(oldParas, newParas) {
+    var ops = diffOps(oldParas.map(norm), newParas.map(norm));
+    var items = [], stat = { same: 0, chg: 0, del: 0, add: 0 };
+    for (var o = 0; o < ops.length; o++) {
+        var tag = ops[o][0], i1 = ops[o][1], i2 = ops[o][2], j1 = ops[o][3], j2 = ops[o][4], i, j;
+        if (tag === 'equal') {
+            for (i = i1; i < i2; i++) { items.push(['same', escCmp(oldParas[i])]); stat.same++; }
+        } else if (tag === 'replace') {
+            // внутри блока «замены» сначала подбираем одинаковые по смыслу абзацы
+            // (таблицы и разбивка строк могут смещать границы), затем пары на замену
+            var olds = oldParas.slice(i1, i2), news = newParas.slice(j1, j2);
+            var used = news.map(function () { return false; });
+            for (i = 0; i < olds.length; i++)
+                for (j = 0; j < news.length; j++)
+                    if (!used[j] && norm(olds[i]) === norm(news[j])) {
+                        used[j] = true; items.push(['same', escCmp(olds[i])]); stat.same++; olds[i] = null; break;
+                    }
+            var remO = [], remN = [];
+            for (i = 0; i < olds.length; i++) if (olds[i] !== null) remO.push(olds[i]);
+            for (j = 0; j < news.length; j++) if (!used[j]) remN.push(news[j]);
+            for (var k = 0; k < remO.length && k < remN.length; k++) {
+                items.push(['chg', cmpWordHtml(remO[k], remN[k])]); stat.chg++;
+            }
+            for (; k < remO.length; k++) { items.push(['del', escCmp(remO[k])]); stat.del++; }
+            for (; k < remN.length; k++) { items.push(['add', escCmp(remN[k])]); stat.add++; }
+        } else if (tag === 'delete') {
+            for (i = i1; i < i2; i++) { items.push(['del', escCmp(oldParas[i])]); stat.del++; }
+        } else {
+            for (j = j1; j < j2; j++) { items.push(['add', escCmp(newParas[j])]); stat.add++; }
+        }
+    }
+    return { items: items, stat: stat };
+}
+
+function cmpReportHtml(stat, items, nameA, nameB) {
+    var out = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Сравнение документов</title><style>' +
+        'body{font-family:Georgia,serif;max-width:860px;margin:24px auto;padding:0 16px;}' +
+        '.cmpSame{color:#777}.cmpDel{text-decoration:line-through;color:#c00000;background:#fdecec}' +
+        '.cmpNew{background:#fff3bf}.cmpAdd{background:#d9f7d9}' +
+        '.cmpChg{border-left:3px solid #e0a800;padding-left:8px;margin:6px 0}' +
+        '.cmpItem{margin:5px 0}.cmpStat{font-weight:bold;margin:14px 0}' +
+        'h2{font-size:19px}table{border-collapse:collapse}td,th{border:1px solid #999;padding:4px 8px;font-size:14px}' +
+        '</style></head><body>';
+    out += '<h2>Сравнение документов</h2>';
+    out += '<p>Документ А (эталон): <b>' + escCmp(nameA) + '</b> · Документ Б (проверяемый): <b>' + escCmp(nameB) + '</b></p>';
+    out += '<table><tr><th>Совпало абзацев</th><th>Изменено</th><th>Удалено (есть в А, нет в Б)</th><th>Добавлено (есть в Б, нет в А)</th></tr>' +
+        '<tr><td>' + stat.same + '</td><td>' + stat.chg + '</td><td>' + stat.del + '</td><td>' + stat.add + '</td></tr></table>';
+    for (var i = 0; i < items.length; i++) {
+        var t = items[i][0], body = items[i][1];
+        if (t === 'same') out += '<p class="cmpItem cmpSame">' + body + '</p>';
+        else if (t === 'del') out += '<p class="cmpItem"><del class="cmpDel">' + body + '</del></p>';
+        else if (t === 'add') out += '<p class="cmpItem"><ins class="cmpAdd">' + body + '</ins></p>';
+        else out += '<p class="cmpItem cmpChg">' + body + '</p>';
+    }
+    out += '</body></html>';
+    return out;
+}
+
+var coreAPI = { unzipDocx: unzipDocx, zipCreate: zipCreate, mergeDocs: mergeDocs,
+                mergeChain: mergeChain, extractRequisites: extractRequisites, insertNote: insertNote,
+                buildLogText: buildLogText, inflateBytes: inflateBytes, crc32: crc32,
+                extractParas: extractParas, paraText: paraText, parseEdits: parseEdits,
+                docxFromText: docxFromText, loadDocumentFile: loadDocumentFile,
+                isOldDoc: isOldDoc, isZip: isZip,
+                cmpExtract: cmpExtract, cmpBuild: cmpBuild, cmpReportHtml: cmpReportHtml };
+
+if (typeof module !== 'undefined') module.exports = coreAPI;
+if (typeof window !== 'undefined') window.core = coreAPI; // для интерфейса в браузере
+
+// ==================== Интерфейс ====================
+(function () {
+'use strict';
+if (typeof document === 'undefined') return; // в Node работаем только с ядром
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function setMsg(kind, html) {
+    var m = $('msg');
+    m.className = kind;
+    m.innerHTML = html;
+}
+function download(data, mime, name) {
+    var blob = (data instanceof Blob) ? data : new Blob([data], { type: mime });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+async function readFile(f) {
+    var buf = new Uint8Array(await f.arrayBuffer());
+    return core.loadDocumentFile(buf);
+}
+
+var CHG = [];  // документы изменений в порядке добавления: {name, entries, warning}
+var RES = null; // результат сведения — файлы скачиваются только по кнопкам
+
+function renderChgList() {
+    var el = $('chgList'), html = '';
+    for (var i = 0; i < CHG.length; i++)
+        html += '<div class="chgItem"><span><span class="num">' + (i + 1) + '.</span>' +
+                esc(CHG[i].name) + (CHG[i].warning ? ' <span class="warn">' + esc(CHG[i].warning) + '</span>' : '') +
+                '</span><span class="x" data-i="' + i + '" title="Убрать документ">×</span></div>';
+    el.innerHTML = html;
+}
+
+$('addBtn').addEventListener('click', function () {
+    $('fileChg').value = ''; // поле не «залипает»: тот же файл можно добавить повторно
+    $('fileChg').click();
+});
+$('fileChg').addEventListener('change', async function () {
+    var f = this.files[0];
+    if (!f) return;
+    try {
+        var loaded = await readFile(f);
+        CHG.push({ name: f.name, entries: loaded.entries, warning: loaded.warning });
+        renderChgList();
+        setMsg('info', 'Документ изменений добавлен: <b>' + esc(f.name) + '</b>. Позиция в списке — № ' + CHG.length + '.');
+    } catch (e) {
+        setMsg('err', 'Ошибка чтения файла «' + esc(f.name) + '»: ' + esc(e && e.message ? e.message : String(e)));
+    }
+});
+$('chgList').addEventListener('click', function (ev) {
+    var x = ev.target;
+    if (x.classList && x.classList.contains('x')) {
+        CHG.splice(parseInt(x.getAttribute('data-i'), 10), 1);
+        renderChgList();
+    }
+});
+
+$('go').addEventListener('click', async function () {
+    RES = null;
+    $('actions').style.display = 'none';
+    $('noteBlock').style.display = 'none';
+    try {
+        var fSrc = $('fileSrc').files[0];
+        if (!fSrc || !CHG.length) {
+            setMsg('err', 'Укажите исходный документ и добавьте хотя бы один документ изменений кнопкой «+ Добавить документ изменений».');
+            return;
+        }
+        $('go').disabled = true;
+        setMsg('info', 'Обрабатываю файлы…');
+        var src = await readFile(fSrc);
+        var warnings = [];
+        if (src.warning) warnings.push('<div class="warn"><b>' + esc(fSrc.name) + '</b>: ' + esc(src.warning) + '</div>');
+
+        var withHl = $('hl').checked;
+        var res = core.mergeChain(src.entries, CHG, withHl);
+        if (res.error) { setMsg('err', esc(res.error) + warnings.join('')); return; }
+
+        var base = (fSrc.name || 'документ').replace(/\.[^.]+$/, '');
+        RES = {
+            res: res,
+            names: {
+                clean: base + '_с_изменениями.docx',
+                hl: base + '_с_изменениями_с_подсветкой.docx',
+                log: base + '_журнал_изменений.txt'
+            }
+        };
+
+        $('dlHl').style.display = withHl ? '' : 'none';
+        $('actions').style.display = '';
+
+        // примечание на странице — видно до скачивания
+        var noteHtml = '';
+        for (var i = 0; i < res.reqList.length; i++)
+            noteHtml += '<p class="noteP">' + (i + 1) + '. ' + esc(res.reqList[i]) + '</p>';
+        $('notePreview').innerHTML = noteHtml;
+        $('noteBlock').style.display = '';
+
+        $('preview').innerHTML = (withHl && res.hl) ? res.hl.preview
+            : '<p>Включите подсветку и сведите снова, чтобы видеть изменённые места здесь.</p>';
+
+        setMsg('ok', 'Правок внесено: <b>' + res.total + '</b> (документов изменений: ' + res.reqList.length +
+            '). В итоговый файл добавлено примечание со списком внесённых изменений. Скачайте файлы кнопками ниже.' + warnings.join(''));
+    } catch (e) {
+        setMsg('err', 'Ошибка: ' + esc(e && e.message ? e.message : String(e)));
+    } finally {
+        $('go').disabled = false;
+    }
+});
+
+$('dlClean').addEventListener('click', function () {
+    if (RES) download(core.zipCreate(RES.res.clean.entries), '', RES.names.clean);
+});
+$('dlHl').addEventListener('click', function () {
+    if (RES && RES.res.hl) download(core.zipCreate(RES.res.hl.entries), '', RES.names.hl);
+});
+$('dlLog').addEventListener('click', function () {
+    if (RES) download(core.buildLogText(RES.res.clean.log, RES.res.clean.notes, RES.res.reqList),
+                      'text/plain;charset=utf-8', RES.names.log);
+});
+
+// ---------- Сравнение двух документов ----------
+var CMP = null;
+
+$('cmpBtn').addEventListener('click', async function () {
+    var fa = $('cmpA').files[0], fb = $('cmpB').files[0];
+    var box = $('cmpResult');
+    if (!fa || !fb) {
+        box.innerHTML = '<div style="color:#7a5d00;">Выберите оба файла: документ А (эталон) и документ Б (проверяемый).</div>';
+        $('cmpActions').style.display = 'none';
+        return;
+    }
+    $('cmpBtn').disabled = true;
+    try {
+        var ra = await readFile(fa), rb = await readFile(fb);
+        var warn = [ra.warning, rb.warning].filter(Boolean).join(' ');
+        var res = core.cmpBuild(core.cmpExtract(ra.entries), core.cmpExtract(rb.entries));
+        CMP = { stat: res.stat, items: res.items, nameA: fa.name, nameB: fb.name };
+        var html = '<div class="cmpStat">Совпало абзацев: ' + res.stat.same +
+            ' · изменено: ' + res.stat.chg +
+            ' · удалено (есть в А, нет в Б): ' + res.stat.del +
+            ' · добавлено (есть в Б, нет в А): ' + res.stat.add + '</div>';
+        if (warn) html += '<div class="warn">' + esc(warn) + '</div>';
+        if (!res.items.length) html += '<div class="hint">В обоих файлах нет текста для сравнения.</div>';
+        html += res.items.map(function (it) {
+            if (it[0] === 'same') return '<p class="cmpSame">' + it[1] + '</p>';
+            if (it[0] === 'del') return '<p><del class="cmpDel">' + it[1] + '</del></p>';
+            if (it[0] === 'add') return '<p><ins class="cmpAdd">' + it[1] + '</ins></p>';
+            return '<p class="cmpChg">' + it[1] + '</p>';
+        }).join('');
+        box.innerHTML = html;
+        $('cmpActions').style.display = 'block';
+    } catch (e) {
+        box.innerHTML = '<div style="color:#c00000;">Ошибка: ' + esc(e && e.message ? e.message : String(e)) + '</div>';
+        $('cmpActions').style.display = 'none';
+    } finally {
+        $('cmpBtn').disabled = false;
+    }
+});
+
+$('dlCmp').addEventListener('click', function () {
+    if (CMP) download(core.cmpReportHtml(CMP.stat, CMP.items, CMP.nameA, CMP.nameB),
+        'text/html;charset=utf-8', 'Сравнение ' + CMP.nameA + ' и ' + CMP.nameB + '.html');
+});
+
+var yrEl = $('yr');
+if (yrEl) yrEl.textContent = String(new Date().getFullYear());
+})();
+
+
+
+</script>
+</body>
+</html>

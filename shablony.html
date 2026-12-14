@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шаблоны форм — Кадровый кабинет</title>
+<style>
+<style>
+:root{
+  --accent:#4f46e5; --accent2:#7c3aed; --accent-soft:#eef0fe; --accent-line:#b9c0f4;
+  --teal:#0f766e; --teal-soft:#e6f7f4; --teal-line:#9edbd2;
+  --green:#137a45; --green-soft:#e9f7ee; --green-line:#9fdcb6;
+  --ink:#1c2434; --muted:#5c6575; --line:#e3e7ef; --bg:#f2f4f9;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(18,28,45,.05), 0 10px 28px rgba(18,28,45,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:linear-gradient(180deg,#edf0f8 0,#f2f4f9 320px);
+  color:var(--ink); max-width:1280px; margin:0 auto; padding:22px 18px 64px;
+  line-height:1.6; font-size:17px;
+}
+h2{font-size:21px; font-weight:700; letter-spacing:-.01em; margin:0 0 4px; padding-left:12px; border-left:4px solid var(--accent);}
+
+/* ---------- шапка ---------- */
+.hero{
+  background:linear-gradient(135deg,#312e81 0%,#4f46e5 55%,#7c3aed 100%);
+  color:#fff; border-radius:18px; padding:30px 32px 28px; margin-bottom:18px;
+  box-shadow:0 14px 34px rgba(49,46,129,.28);
+}
+.hero .tag{
+  display:inline-block; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35);
+  padding:3px 12px; border-radius:999px; font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+  margin-bottom:14px;
+}
+.hero h1{margin:0 0 8px; font-size:34px; font-weight:700; letter-spacing:-.02em; line-height:1.2}
+.hero p{margin:0; color:#e2e4ff; max-width:680px; font-size:16.5px}
+
+/* ---------- карточки ---------- */
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:22px 24px; margin:0 0 18px;
+}
+.intro{font-size:16px; color:#333a47}
+.intro b{color:var(--ink)}
+.intro p{margin:0 0 10px}
+.intro p:last-child{margin:0}
+
+/* ---------- шаги ---------- */
+.step{display:flex; align-items:center; gap:10px; font-weight:650; font-size:18.5px; margin-bottom:10px}
+.step .n{
+  width:31px; height:31px; border-radius:50%; background:var(--accent-soft); color:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-size:15.5px; font-weight:700; flex:none;
+}
+
+/* ---------- поля и файлы ---------- */
+label{display:block; font-weight:600}
+input[type=file]{
+  width:100%; margin-top:8px; padding:12px 14px;
+  border:1.5px dashed #c4cbe0; border-radius:10px; background:#fafbff;
+  cursor:pointer; font-size:15.5px; color:var(--muted); transition:.15s;
+}
+input[type=file]:hover{border-color:var(--accent); background:var(--accent-soft)}
+input[type=file]::file-selector-button{
+  border:1px solid var(--accent); background:#fff; color:var(--accent);
+  padding:8px 16px; border-radius:8px; font-weight:600; font-size:15px;
+  margin-right:14px; cursor:pointer; transition:.15s;
+}
+input[type=file]::file-selector-button:hover{background:var(--accent-soft)}
+.frow{margin:10px 0 0}
+.frow .fl{font-weight:600; font-size:16px; margin-bottom:2px}
+
+/* ---------- кнопки ---------- */
+button{font:inherit; cursor:pointer; transition:.15s ease}
+button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+#go{
+  background:linear-gradient(135deg,#4f46e5,#6d28d9); color:#fff; border:none;
+  font-size:17px; font-weight:650; padding:13px 32px; border-radius:11px; margin-top:14px;
+  box-shadow:0 6px 16px rgba(79,70,229,.30);
+}
+#go:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(79,70,229,.36)}
+#go:active{transform:none}
+#go:disabled{opacity:.5; cursor:default; transform:none; box-shadow:none}
+#addBtn,#cmpBtn{
+  background:#fff; color:var(--accent); border:1.5px solid var(--accent-line);
+  font-size:16px; font-weight:600; padding:10px 20px; border-radius:10px;
+}
+#addBtn:hover,#cmpBtn:hover{background:var(--accent-soft); border-color:var(--accent)}
+#actions button,#dlCmp{
+  background:#fff; color:var(--green); border:1.5px solid var(--green-line);
+  font-size:16px; font-weight:600; padding:11px 20px; border-radius:10px; margin:0 10px 8px 0;
+}
+#actions button:first-child{background:var(--green-soft)}
+#actions button:hover,#dlCmp:hover{background:var(--green-soft); border-color:var(--green)}
+
+/* ---------- сообщения ---------- */
+#msg{display:none; border-radius:12px; padding:13px 16px; margin:0 0 18px; font-size:16px; box-shadow:var(--shadow)}
+#msg.ok{display:block; background:var(--green-soft); border:1px solid #9fdcb6; color:#0e5c33}
+#msg.err{display:block; background:#fdecea; border:1px solid #f3b3ac; color:#9c2018}
+#msg.info{display:block; background:#eaf1fe; border:1px solid #b3c9f5; color:#1d3f9e}
+#msg.ok::before{content:"✓ "; font-weight:700}
+#msg.err::before{content:"⚠ "; font-weight:700}
+#msg.info::before{content:"ℹ "}
+.warn{margin-top:6px; color:#9a6b00; background:#fff7e0; border-radius:8px; padding:6px 10px; display:inline-block}
+
+/* ---------- визуальное разграничение режимов ---------- */
+.colHead{
+  display:flex; align-items:center; gap:10px; margin:0 0 12px;
+  font-size:20px; font-weight:700; color:#fff; padding:11px 18px; border-radius:12px;
+}
+.colHead.m{background:linear-gradient(135deg,#4f46e5,#6d28d9); box-shadow:0 6px 16px rgba(79,70,229,.25)}
+.colHead.c{background:linear-gradient(135deg,#0f766e,#0d9488); box-shadow:0 6px 16px rgba(15,118,110,.25)}
+.colHead .cap{font-size:12.5px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; opacity:.85}
+.colL .card{border-top:4px solid var(--accent)}
+.colR .card{border-top:4px solid var(--teal)}
+.colR .step .n{background:var(--teal-soft); color:var(--teal)}
+.colR input[type=file]{border-color:#a9d9d2; background:#f7fcfb}
+.colR input[type=file]:hover{border-color:var(--teal); background:var(--teal-soft)}
+.colR input[type=file]::file-selector-button{border-color:var(--teal); color:var(--teal)}
+.colR input[type=file]::file-selector-button:hover{background:var(--teal-soft)}
+.colR button#cmpBtn{color:var(--teal); border-color:var(--teal-line)}
+.colR button#cmpBtn:hover{background:var(--teal-soft); border-color:var(--teal)}
+.colR button#dlCmp{color:var(--teal); border-color:var(--teal-line)}
+.colR button#dlCmp:hover{background:var(--teal-soft); border-color:var(--teal)}
+.colR #cmpResult .cmpStat{border-left:4px solid var(--teal)}
+
+/* ---------- две колонки ---------- */
+.cols-wrap{display:grid; grid-template-columns:1.12fr 1fr; gap:20px; align-items:start}
+.colL,.colR{min-width:0}
+
+/* ---------- список изменений ---------- */
+.chgItem{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:9px 0; padding:11px 14px; border:1px solid var(--line); border-radius:10px; background:#fbfcff;
+}
+.chgItem .num{
+  font-weight:700; margin-right:9px; color:var(--accent);
+  background:var(--accent-soft); border-radius:6px; padding:1px 7px; font-size:13.5px;
+}
+.chgItem .x{
+  cursor:pointer; color:#b3261e; font-weight:700; font-size:18px; line-height:1;
+  padding:4px 9px; border-radius:8px; transition:.15s;
+}
+.chgItem .x:hover{background:#fdecea}
+
+/* ---------- примечание ---------- */
+#noteBlock{border-left:4px solid #f0b429; background:#fffdf4}
+
+/* ---------- справочник формулировок ---------- */
+details.dict{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); margin:0 0 18px; overflow:hidden;
+}
+details.dict summary{
+  cursor:pointer; font-weight:650; padding:16px 22px; list-style:none;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+details.dict summary::-webkit-details-marker{display:none}
+details.dict summary::after{content:"▾"; color:var(--accent); transition:.2s}
+details.dict[open] summary::after{transform:rotate(180deg)}
+details.dict summary:hover{color:var(--accent)}
+details.dict ul{margin:0; padding:2px 30px 14px 22px}
+details.dict li{margin:7px 0}
+details.dict .hint{padding:0 22px 16px}
+
+/* ---------- сравнение ---------- */
+.cmpGrid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px}
+.cmpSame{color:#6b7280}
+.cmpDel{text-decoration:line-through; color:#c00000; background:#fdecec}
+.cmpNew{background:#fff3bf}
+.cmpAdd{background:#d9f7d9}
+.cmpChg{border-left:3px solid #e0a800; padding-left:10px; margin:8px 0; background:#fffdf4}
+.cmpItem{margin:7px 0; padding:8px 10px; border-radius:8px}
+.cmpStat{font-weight:700; margin:12px 0 8px}
+#cmpResult p{margin:6px 0}
+#cmpResult .cmpStat{
+  display:flex; gap:14px; flex-wrap:wrap; background:#f4fbf9; border:1px solid #cfe8e2;
+  border-radius:10px; padding:10px 14px;
+}
+
+/* ---------- подсветка правок ---------- */
+.del{text-decoration:line-through; color:#c00000; background:#fdecec}
+.new{background:#fff3bf}
+.add{background:#d9f7d9}
+p.changed{border-left:3px solid #e0a800; padding-left:10px}
+
+/* ---------- предпросмотр ---------- */
+.previewWrap .paper{
+  background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+  padding:28px 32px; margin-top:10px; max-height:62vh; overflow:auto;
+  font-family:Georgia,"Times New Roman",serif; font-size:16px; line-height:1.65; color:#1f2430;
+}
+#preview p{margin:7px 0}
+
+/* ---------- юридический блок ---------- */
+.legal{border-left:4px solid #94a3b8; font-size:15.5px; color:#333a47}
+.legal h2{border-left-color:#94a3b8; color:var(--ink)}
+.legal p{margin:0 0 10px}
+.legal b{color:var(--ink)}
+.legal .fine{font-size:14px; color:var(--muted)}
+
+/* ---------- утилиты ---------- */
+.hint{color:var(--muted); font-size:14.5px}
+.noteP{margin:4px 0}
+.foot{color:var(--muted); font-size:13.5px; text-align:center; margin:26px 0 0}
+.foot::before{content:"🔒 "}
+
+@media (max-width:980px){
+  .cols-wrap{grid-template-columns:1fr}
+  .colR{margin-top:4px}
+}
+
+@media (max-width:640px){
+  body{font-size:16.5px}
+
+  .hero{padding:22px 20px}
+  .hero h1{font-size:27px}
+  .card{padding:18px}
+  .cmpGrid{grid-template-columns:1fr}
+  .previewWrap .paper{padding:18px}
+  #actions button{width:100%; margin-right:0}
+}
+
+/* ---------- навигация сайта ---------- */
+.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:10px 16px;margin-bottom:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:-.01em;
+  background:linear-gradient(90deg,#4f46e5,#7c3aed,#ec4899,#4f46e5);background-size:250% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:brandShimmer 7s linear infinite}
+.brand .logo{transition:.3s;flex:none}
+.brand:hover .logo{transform:rotate(-9deg) scale(1.08)}
+@keyframes brandShimmer{to{background-position:250% center}}
+.links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--ink);font-size:15.5px;font-weight:600;padding:8px 15px;border-radius:999px;transition:.15s}
+.links a:hover{background:var(--accent-soft);color:var(--accent)}
+.links a.act{background:linear-gradient(135deg,#4f46e5,#6d28d9);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.3)}
+@media(max-width:640px){.links a{padding:7px 10px;font-size:14px}.brand{font-size:17px}}
+
+/* ---------- весёлая шапка ---------- */
+.hero .fun{
+  background:linear-gradient(90deg,#ffffff,#c7d2fe,#a5f3fc,#fbcfe8,#ffffff);background-size:250% auto;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:shimmerH 8s linear infinite;
+}
+@keyframes shimmerH{to{background-position:250% center}}
+.hero .spark{display:inline-block;animation:wob 2.4s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+
+/* ---------- плитки главной ---------- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:980px){.tiles{grid-template-columns:1fr}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:22px;border-top:4px solid var(--accent);transition:.2s;display:flex;flex-direction:column}
+.tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(49,46,129,.16)}
+.tile.teal{border-top-color:var(--teal)}
+.tile.pink{border-top-color:#db2777}
+.tile .ico{font-size:36px;margin-bottom:8px}
+.tile h3{margin:0 0 6px;font-size:19px}
+.tile p{margin:0 0 14px;color:var(--muted);font-size:15px;flex:1}
+.tile a.btn{display:inline-block;text-align:center;text-decoration:none;color:var(--accent);border:1.5px solid var(--accent-line);
+  font-size:15.5px;font-weight:600;padding:10px 20px;border-radius:10px;transition:.15s}
+.tile a.btn:hover{background:var(--accent-soft);border-color:var(--accent)}
+.tile.teal a.btn{color:var(--teal);border-color:var(--teal-line)}
+.tile.teal a.btn:hover{background:var(--teal-soft);border-color:var(--teal)}
+.tile.pink a.btn{color:#be185d;border-color:#f3b9d4}
+.tile.pink a.btn:hover{background:#fdf2f8;border-color:#db2777}
+
+/* ---------- калькуляторы ---------- */
+input[type=date],input[type=number],input[type=text],select{
+  width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid #c4cbe0;border-radius:10px;
+  background:#fafbff;font:inherit;font-size:15.5px;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+label.chk{display:flex;align-items:flex-start;gap:9px;font-weight:500;cursor:pointer;margin:8px 0;font-size:15.5px}
+label.chk input{width:17px;height:17px;accent-color:var(--accent);margin-top:4px;flex:none}
+.rng{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:8px 0}
+.rng .grow{flex:1;min-width:130px}
+.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent-line);font-size:15px;font-weight:600;
+  padding:10px 14px;border-radius:10px;white-space:nowrap}
+.ghost:hover{background:var(--accent-soft);border-color:var(--accent)}
+.resbox{background:#f4fbf9;border:1px solid #cfe8e2;border-left:4px solid var(--teal);border-radius:10px;
+  padding:14px 16px;margin-top:12px;font-size:16px}
+.resbox b{color:var(--teal)}
+.errbox{background:#fdecea;border:1px solid #f3b3ac;border-left:4px solid #c00000;color:#9c2018;
+  border-radius:10px;padding:12px 14px;margin-top:12px}
+table.res{border-collapse:collapse;width:100%;font-size:14.5px;margin-top:10px}
+table.res th,table.res td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+table.res th{background:var(--accent-soft);color:var(--accent);font-weight:650}
+table.res td.n{text-align:right}
+details.calcnote{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.calcnote summary{cursor:pointer;font-weight:650;padding:12px 18px;list-style:none}
+details.calcnote summary::-webkit-details-marker{display:none}
+details.calcnote summary::after{content:" ▾";color:var(--accent)}
+details.calcnote[open] summary::after{content:" ▴"}
+details.calcnote ul{margin:0;padding:2px 34px 14px 20px}
+details.calcnote li{margin:6px 0;font-size:15px}
+.big{font-size:21px;font-weight:800}
+.badge{display:inline-block;background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-line);
+  border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;margin-left:8px}
+
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><defs><linearGradient id="lgbrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="13" fill="url(#lgbrand)"/><rect x="14" y="11" width="20" height="26" rx="4" fill="#fff"/><rect x="19.5" y="8" width="9" height="6" rx="2" fill="#c7d2fe"/><path d="M18.5 23l4.2 4.2 7.5-7.5" stroke="#4f46e5" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 32.5h11" stroke="#c7d2fe" stroke-width="2.6" stroke-linecap="round"/><path d="M18.5 36h7" stroke="#e0e7ff" stroke-width="2.6" stroke-linecap="round"/><path d="M36.5 8.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#fbbf24"/><circle cx="41" cy="39" r="1.6" fill="#fbcfe8"/></svg><span>Кадровый кабинет</span></a>
+  <div class="links">
+    <a href="index.html">Главная</a>
+    <a href="svod.html">Сведение и сравнение</a>
+    <a href="shablony.html" class="act">Шаблоны форм</a>
+    <a href="kalkulyator.html">Калькуляторы</a>
+  </div>
+</nav>
+<header class="hero">
+  <span class="tag">Библиотека форм</span>
+  <h1>Шаблоны унифицированных форм</h1>
+  <p>Готовые файлы для заполнения: скачайте, откройте в Word и заполните подчёркнутые поля. Формы — только основа; сверяйте с требованиями вашей организации.</p>
+</header>
+
+<div class="colHead m"><span>Приказы по личному составу</span><span class="cap">ГОСКОМСТАТ, ПОСТАНОВЛЕНИЕ ОТ 05.01.2004 № 1</span></div><section class="card"><div class="chgItem" style="display:block"><b>Приказ Т-1 — приём на работу</b> <span class="hint">оформление приёма нового работника, условия и оплата</span><br><a class="ghost" href="files/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%A2-1%20(%D0%BF%D1%80%D0%B8%D1%91%D0%BC%20%D0%BD%D0%B0%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%83).docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Приказ Т-5 — перевод на другую работу</b> <span class="hint">внутренний перевод, новые оклад и должность</span><br><a class="ghost" href="files/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%A2-5%20(%D0%BF%D0%B5%D1%80%D0%B5%D0%B2%D0%BE%D0%B4).docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Приказ Т-6 — предоставление отпуска</b> <span class="hint">основной, дополнительный и прочие отпуска</span><br><a class="ghost" href="files/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%A2-6%20(%D0%BE%D1%82%D0%BF%D1%83%D1%81%D0%BA).docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Приказ Т-8 — увольнение</b> <span class="hint">прекращение трудового договора по любому основанию</span><br><a class="ghost" href="files/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%A2-8%20(%D1%83%D0%B2%D0%BE%D0%BB%D1%8C%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5).docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Приказ Т-11 — поощрение работника</b> <span class="hint">благодарность, премия, ценный подарок</span><br><a class="ghost" href="files/%D0%9F%D1%80%D0%B8%D0%BA%D0%B0%D0%B7%20%D0%A2-11%20(%D0%BF%D0%BE%D0%BE%D1%89%D1%80%D0%B5%D0%BD%D0%B8%D0%B5).docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div></section><div class="colHead c"><span>Табели учёта рабочего времени</span><span class="cap">УЧЁТ ЯВОК И НЕЯВОК</span></div><section class="card"><div class="chgItem" style="display:block"><b>Табель Т-13</b> <span class="hint">универсальный табель на 12 сотрудников с условными обозначениями</span><br><a class="ghost" href="files/%D0%A2%D0%B0%D0%B1%D0%B5%D0%BB%D1%8C%20%D0%A2-13.docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Табель 0504421 (образец)</b> <span class="hint">ваш рабочий табель учреждения с формулами итогов — заполните копию</span><br><a class="ghost" href="files/%D0%A2%D0%B0%D0%B1%D0%B5%D0%BB%D1%8C%200504421%20(%D0%BE%D0%B1%D1%80%D0%B0%D0%B7%D0%B5%D1%86).xls" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div></section><div class="colHead m"><span>Воинский учёт</span><span class="cap">ПРИКАЗ МИНИСТРА ОБОРОНЫ РФ ОТ 22.11.2021 № 700</span></div><section class="card"><div class="chgItem" style="display:block"><b>Карточка № 10</b> <span class="hint">карточка гражданина, подлежащего воинскому учёту в организации</span><br><a class="ghost" href="files/%D0%92%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%83%D1%87%D1%91%D1%82%20%E2%80%94%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B0%20%E2%84%96%2010.docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Лист сообщения (форма № 22)</b> <span class="hint">об изменениях сведений о гражданине, состоящем на учёте</span><br><a class="ghost" href="files/%D0%92%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%83%D1%87%D1%91%D1%82%20%E2%80%94%20%D0%BB%D0%B8%D1%81%D1%82%20%D1%81%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D1%8F.docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div><div class="chgItem" style="display:block"><b>Журнал оповещения</b> <span class="hint">журнал оповещения граждан на случай мобилизации</span><br><a class="ghost" href="files/%D0%92%D0%BE%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9%20%D1%83%D1%87%D1%91%D1%82%20%E2%80%94%20%D0%B6%D1%83%D1%80%D0%BD%D0%B0%D0%BB%20%D0%BE%D0%BF%D0%BE%D0%B2%D0%B5%D1%89%D0%B5%D0%BD%D0%B8%D1%8F.docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div></section><div class="colHead m"><span>Личные данные работника</span><span class="cap">КАРТОЧКА Т-2</span></div><section class="card"><div class="chgItem" style="display:block"><b>Личная карточка Т-2</b> <span class="hint">сокращённый макет карточки с разделами об анкете, воинском учёте и переводах</span><br><a class="ghost" href="files/%D0%9B%D0%B8%D1%87%D0%BD%D0%B0%D1%8F%20%D0%BA%D0%B0%D1%80%D1%82%D0%BE%D1%87%D0%BA%D0%B0%20%D0%A2-2.docx" download style="display:inline-block;margin-top:8px;">↓ Скачать</a></div></section><section class="card intro"><p><b>Шпаргалка.</b> Формы Т-1 — Т-13 утверждены постановлением Госкомстата России от 05.01.2004 № 1; с 2013 года применение унифицированных форм не обязательно — организация может использовать их как основу или утвердить свои. Формы по воинскому учёту установлены приказом Министра обороны РФ от 22.11.2021 № 700 (ранее — № 522 от 08.07.2020). Проверьте актуальность реквизитов перед применением.</p></section>
+<p class="foot">Всё работает офлайн — файлы не покидают ваш компьютер. © 2026 Svetlana Trilis</p>
+</body>
+</html>
